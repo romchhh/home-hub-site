@@ -3,14 +3,20 @@ import { requireAdmin } from "@/lib/adminAuth";
 import {
   getContactInfoStored,
   getInquiryToEmailsSetting,
+  getOfferCampaignStored,
   setContactInfoStored,
   setInquiryToEmailsSetting,
+  setOfferCampaignStored,
 } from "@/lib/admin/queries";
 import {
   mergeContactInfoStored,
   type ContactInfoStored,
 } from "@/lib/contactInfo";
 import { parseEmailList } from "@/lib/notifyInquiry";
+import {
+  mergeOfferCampaignStored,
+  type OfferCampaignStored,
+} from "@/lib/offerCampaign";
 
 export async function GET(request: NextRequest) {
   const denied = requireAdmin(request);
@@ -18,6 +24,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     inquiry_to_emails: getInquiryToEmailsSetting(),
     contact: getContactInfoStored(),
+    offer_campaign: getOfferCampaignStored(),
   });
 }
 
@@ -29,6 +36,7 @@ export async function PATCH(request: NextRequest) {
     const response: {
       inquiry_to_emails?: string;
       contact?: ContactInfoStored;
+      offer_campaign?: OfferCampaignStored;
     } = {};
 
     if (body.inquiry_to_emails !== undefined) {
@@ -75,7 +83,31 @@ export async function PATCH(request: NextRequest) {
       response.contact = contact;
     }
 
-    if (response.inquiry_to_emails === undefined && response.contact === undefined) {
+    if (body.offer_campaign !== undefined) {
+      if (!body.offer_campaign || typeof body.offer_campaign !== "object") {
+        return NextResponse.json(
+          { error: "Invalid campaign settings" },
+          { status: 400 },
+        );
+      }
+      const offer = mergeOfferCampaignStored(
+        body.offer_campaign as Partial<OfferCampaignStored>,
+      );
+      if (!offer.titleSv.trim() || !offer.paragraphsSv.trim()) {
+        return NextResponse.json(
+          { error: "Swedish campaign title and text are required" },
+          { status: 400 },
+        );
+      }
+      setOfferCampaignStored(offer);
+      response.offer_campaign = offer;
+    }
+
+    if (
+      response.inquiry_to_emails === undefined &&
+      response.contact === undefined &&
+      response.offer_campaign === undefined
+    ) {
       return NextResponse.json(
         { error: "Nothing to update" },
         { status: 400 },
@@ -86,6 +118,7 @@ export async function PATCH(request: NextRequest) {
       inquiry_to_emails:
         response.inquiry_to_emails ?? getInquiryToEmailsSetting(),
       contact: response.contact ?? getContactInfoStored(),
+      offer_campaign: response.offer_campaign ?? getOfferCampaignStored(),
     });
   } catch (e) {
     return NextResponse.json(

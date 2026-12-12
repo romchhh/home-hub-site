@@ -60,7 +60,7 @@ export function GoogleTagManager() {
           function gtag(){dataLayer.push(arguments);}
           window.gtag = gtag;
           gtag('js', new Date());
-          gtag('config', '${AW_ID}');
+          gtag('config', '${AW_ID}', { allow_enhanced_conversions: true });
         `}
       </Script>
     </>

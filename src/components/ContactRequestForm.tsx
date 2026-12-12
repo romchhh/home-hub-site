@@ -9,7 +9,7 @@ import {
   normalizeRequestOpen,
   type RequestOpenOptions,
 } from "@/lib/requestOpen";
-import { markLeadConversionPending } from "@/lib/analytics";
+import { trackLeadFormSubmit } from "@/lib/analytics";
 import { ArrowIcon } from "./ArrowIcon";
 import { ContactMessengers } from "./ContactMessengers";
 
@@ -83,12 +83,20 @@ export function ContactRequestForm({
         }),
       });
       if (!res.ok) throw new Error("failed");
+      const email = String(data.get("email") || "");
+      const phone = String(data.get("phone") || "");
+      // Conversion only after a successful API response (not on click / page load).
+      trackLeadFormSubmit({
+        model: model || undefined,
+        source: source || undefined,
+        intent: resolved.intent,
+        email,
+        phone,
+      });
       form.reset();
       setConsent(false);
       onDismiss?.();
       onSuccess?.();
-      markLeadConversionPending();
-      // Conversion fires on /tack (Ads “conversion page”) — avoids double-counting.
       router.push(localePath(locale, "/tack"));
     } catch {
       setStatus("error");

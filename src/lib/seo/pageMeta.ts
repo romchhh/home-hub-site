@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/i18n";
 import { getDictionary } from "@/dictionaries";
 import { getContactInfo } from "@/lib/getContactInfo";
+import { getOfferCampaign } from "@/lib/getOfferCampaign";
 import { createPageMetadata } from "@/lib/seo/metadata";
 
 type SeoFields = {
@@ -64,14 +65,18 @@ const seoCopy: Record<Exclude<SeoPageKey, "home">, (d: Dict, locale: Locale) => 
       description: d.contactPage.lead,
     };
   },
-  offers: (d, locale) => ({
-    path: "/offers",
-    title:
-      locale === "sv"
-        ? "Aktuell kampanj — erbjudande på dörrar och golv"
-        : "Current campaign — offer on doors and flooring",
-    description: d.offers.paragraphs[0] ?? d.meta.description,
-  }),
+  offers: (d, locale) => {
+    const campaign = getOfferCampaign(locale);
+    return {
+      path: "/offers",
+      title:
+        locale === "sv"
+          ? "Aktuell kampanj — erbjudande på dörrar och golv"
+          : "Current campaign — offer on doors and flooring",
+      description:
+        campaign.paragraphs[0] ?? d.offers.paragraphs[0] ?? d.meta.description,
+    };
+  },
   partnerships: (d, locale) => ({
     path: "/partnerships",
     title:

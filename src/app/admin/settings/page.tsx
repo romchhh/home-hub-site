@@ -4,8 +4,10 @@ import { isAdminDbEnabled } from "@/lib/adminDbEnabled";
 import {
   getContactInfoStored,
   getInquiryToEmailsSetting,
+  getOfferCampaignStored,
 } from "@/lib/admin/queries";
 import { mergeContactInfoStored } from "@/lib/contactInfo";
+import { mergeOfferCampaignStored } from "@/lib/offerCampaign";
 import { getSiteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +17,9 @@ export default function AdminSettingsPage() {
   const contact = isAdminDbEnabled()
     ? getContactInfoStored()
     : mergeContactInfoStored();
+  const offerCampaign = isAdminDbEnabled()
+    ? getOfferCampaignStored()
+    : mergeOfferCampaignStored();
   const envFallback = process.env.INQUIRY_TO_EMAIL?.trim() || "";
   const siteUrl = getSiteUrl();
 
@@ -24,6 +29,7 @@ export default function AdminSettingsPage() {
       <SettingsForm
         initialInquiryToEmails={inquiryToEmails}
         initialContact={contact}
+        initialOfferCampaign={offerCampaign}
         system={{
           siteUrl,
           emailFromConfigured: Boolean(process.env.EMAIL_FROM?.trim()),

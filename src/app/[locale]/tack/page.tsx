@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { AdsConversionBeacon } from "@/components/AdsConversionBeacon";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHead } from "@/components/PageHead";
 import { getDictionary } from "@/dictionaries";
@@ -33,7 +32,6 @@ export default async function ThankYouPage({ params }: Props) {
 
   return (
     <>
-      <AdsConversionBeacon />
       <JsonLd
         data={[
           webPageJsonLd(locale, {

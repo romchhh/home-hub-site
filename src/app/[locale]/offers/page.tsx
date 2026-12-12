@@ -3,11 +3,14 @@ import { JsonLd } from "@/components/JsonLd";
 import { OffersActions } from "@/components/OffersActions";
 import { PageHead } from "@/components/PageHead";
 import { getDictionary } from "@/dictionaries";
+import { getOfferCampaign } from "@/lib/getOfferCampaign";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { generateLocalePageMetadata } from "@/lib/seo/generatePageMetadata";
 import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
 import { getSeoForPage } from "@/lib/seo/pageMeta";
 import { notFound } from "next/navigation";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/offers">) {
   const { locale } = await params;
@@ -19,6 +22,7 @@ export default async function OffersPage({ params }: PageProps<"/[locale]/offers
   if (!isLocale(localeParam)) notFound();
   const locale = localeParam as Locale;
   const dict = getDictionary(locale);
+  const campaign = getOfferCampaign(locale);
   const o = dict.offers;
   const seo = getSeoForPage(locale, "offers");
 
@@ -41,14 +45,14 @@ export default async function OffersPage({ params }: PageProps<"/[locale]/offers
         locale={locale}
         homeLabel={dict.nav.home}
         breadcrumb={o.breadcrumb}
-        title={o.title}
-        titleEm={o.titleEm}
-        lead={o.paragraphs[0]}
+        title={campaign.title}
+        titleEm={campaign.titleEm}
+        lead={campaign.paragraphs[0]}
       />
       <section className="site-section site-section--tight-top">
         <div className="notice">
           <div className="notice-body">
-            {o.paragraphs.slice(1).map((paragraph) => (
+            {campaign.paragraphs.slice(1).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>

@@ -10,6 +10,10 @@ import {
   type DbProductReview,
   type DbSubcategory,
 } from "@/lib/db";
+import {
+  mergeOfferCampaignStored,
+  type OfferCampaignStored,
+} from "@/lib/offerCampaign";
 
 const PRODUCT_SELECT = `SELECT p.*,
   c.slug AS category_slug,
@@ -364,6 +368,7 @@ export function deleteInquiry(id: number) {
 
 export const SETTING_INQUIRY_TO_EMAILS = "inquiry_to_emails";
 export const SETTING_CONTACT_INFO = "contact_info";
+export const SETTING_OFFER_CAMPAIGN = "offer_campaign";
 
 function getSetting(key: string): string {
   const row = getDb()
@@ -414,6 +419,22 @@ export function getContactInfoStored(): ContactInfoStored {
 export function setContactInfoStored(stored: ContactInfoStored) {
   const normalized = mergeContactInfoStored(stored);
   setContactInfoSettingRaw(JSON.stringify(normalized));
+}
+
+export function getOfferCampaignStored(): OfferCampaignStored {
+  const raw = getSetting(SETTING_OFFER_CAMPAIGN);
+  if (!raw.trim()) return mergeOfferCampaignStored();
+  try {
+    const parsed = JSON.parse(raw) as Partial<OfferCampaignStored>;
+    return mergeOfferCampaignStored(parsed);
+  } catch {
+    return mergeOfferCampaignStored();
+  }
+}
+
+export function setOfferCampaignStored(stored: OfferCampaignStored) {
+  const normalized = mergeOfferCampaignStored(stored);
+  setSetting(SETTING_OFFER_CAMPAIGN, JSON.stringify(normalized));
 }
 
 export type ProductReviewInput = {

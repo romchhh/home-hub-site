@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import type { ContactInfoStored } from "@/lib/contactInfo";
+import type { OfferCampaignStored } from "@/lib/offerCampaign";
 
 type SystemInfo = {
   siteUrl: string;
@@ -27,26 +28,39 @@ function FieldLabel({ children }: { children: ReactNode }) {
 export default function SettingsForm({
   initialInquiryToEmails,
   initialContact,
+  initialOfferCampaign,
   system,
 }: {
   initialInquiryToEmails: string;
   initialContact: ContactInfoStored;
+  initialOfferCampaign: OfferCampaignStored;
   system: SystemInfo;
 }) {
   const [emails, setEmails] = useState(initialInquiryToEmails);
   const [contact, setContact] = useState(initialContact);
+  const [offer, setOffer] = useState(initialOfferCampaign);
   const [savingEmails, setSavingEmails] = useState(false);
   const [savingContact, setSavingContact] = useState(false);
+  const [savingOffer, setSavingOffer] = useState(false);
   const [emailMessage, setEmailMessage] = useState("");
   const [emailError, setEmailError] = useState("");
   const [contactMessage, setContactMessage] = useState("");
   const [contactError, setContactError] = useState("");
+  const [offerMessage, setOfferMessage] = useState("");
+  const [offerError, setOfferError] = useState("");
 
   function updateContact<K extends keyof ContactInfoStored>(
     key: K,
     value: ContactInfoStored[K],
   ) {
     setContact((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function updateOffer<K extends keyof OfferCampaignStored>(
+    key: K,
+    value: OfferCampaignStored[K],
+  ) {
+    setOffer((prev) => ({ ...prev, [key]: value }));
   }
 
   async function onSubmitEmails(e: React.FormEvent) {
@@ -99,9 +113,128 @@ export default function SettingsForm({
     }
   }
 
+  async function onSubmitOffer(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingOffer(true);
+    setOfferMessage("");
+    setOfferError("");
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ offer_campaign: offer }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setOfferError(data.error || "Failed to save");
+        return;
+      }
+      if (data.offer_campaign) setOffer(data.offer_campaign);
+      setOfferMessage("Campaign text saved. Check /sv/offers and /en/offers.");
+    } catch {
+      setOfferError("Failed to save");
+    } finally {
+      setSavingOffer(false);
+    }
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <div className="space-y-6 lg:col-span-3">
+        <form
+          onSubmit={onSubmitOffer}
+          data-tour="tour-settings-campaign"
+          className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6"
+        >
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">
+              Current campaign
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              Text on the «Aktuell kampanj» page. Separate paragraphs with a blank
+              line. Emphasised title part is shown in accent style.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <FieldLabel>Title (Swedish)</FieldLabel>
+              <input
+                value={offer.titleSv}
+                onChange={(e) => updateOffer("titleSv", e.target.value)}
+                className={fieldClass}
+              />
+            </label>
+            <label className="block">
+              <FieldLabel>Title accent (Swedish)</FieldLabel>
+              <input
+                value={offer.titleEmSv}
+                onChange={(e) => updateOffer("titleEmSv", e.target.value)}
+                className={fieldClass}
+              />
+            </label>
+            <label className="block sm:col-span-2">
+              <FieldLabel>Body (Swedish)</FieldLabel>
+              <textarea
+                value={offer.paragraphsSv}
+                onChange={(e) => updateOffer("paragraphsSv", e.target.value)}
+                rows={8}
+                className={fieldClass}
+              />
+            </label>
+            <label className="block">
+              <FieldLabel>Title (English)</FieldLabel>
+              <input
+                value={offer.titleEn}
+                onChange={(e) => updateOffer("titleEn", e.target.value)}
+                className={fieldClass}
+              />
+            </label>
+            <label className="block">
+              <FieldLabel>Title accent (English)</FieldLabel>
+              <input
+                value={offer.titleEmEn}
+                onChange={(e) => updateOffer("titleEmEn", e.target.value)}
+                className={fieldClass}
+              />
+            </label>
+            <label className="block sm:col-span-2">
+              <FieldLabel>Body (English)</FieldLabel>
+              <textarea
+                value={offer.paragraphsEn}
+                onChange={(e) => updateOffer("paragraphsEn", e.target.value)}
+                rows={8}
+                className={fieldClass}
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={savingOffer || !system.adminDbEnabled}
+              className="admin-btn admin-btn-primary"
+            >
+              {savingOffer ? "Saving…" : "Save campaign"}
+            </button>
+            {!system.adminDbEnabled ? (
+              <span className="text-sm text-amber-700">
+                Admin database is off — campaign edits cannot be saved.
+              </span>
+            ) : null}
+            {offerMessage ? (
+              <span className="text-sm text-green-700" role="status">
+                {offerMessage}
+              </span>
+            ) : null}
+            {offerError ? (
+              <span className="text-sm text-red-600" role="alert">
+                {offerError}
+              </span>
+            ) : null}
+          </div>
+        </form>
+
         <form
           onSubmit={onSubmitContact}
           data-tour="tour-settings-contact"
