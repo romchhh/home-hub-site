@@ -34,7 +34,7 @@ export function useDoorGalleryScroll(
     if (!el || el.clientWidth === 0 || slideCount === 0) return;
     const target = activeImage * el.clientWidth;
     if (Math.abs(el.scrollLeft - target) < 2) return;
-    el.scrollTo({ left: target, behavior: "smooth" });
+    el.scrollTo({ left: target, behavior: "auto" });
   }, [activeImage, slideCount, heroRef]);
 
   useEffect(() => {

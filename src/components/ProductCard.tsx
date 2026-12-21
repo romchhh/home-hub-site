@@ -95,7 +95,7 @@ export function ProductCard({
                 src={mediaUrl(key)}
                 alt={pickGalleryAlt(locale, model.name, index, model.gallery.length)}
                 fill
-                className="product-card-image"
+                className="product-card-image object-contain"
                 sizes="(max-width: 768px) 46vw, 22vw"
                 draggable={false}
               />

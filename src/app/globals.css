@@ -196,6 +196,7 @@
   height: 100%;
   min-height: 100dvh;
   margin: 0;
+  padding: 4.25rem 2.5rem;
   scroll-snap-align: center;
   background: transparent;
 }
@@ -203,6 +204,38 @@
 .photo-gallery-modal-image {
   object-fit: contain;
   object-position: center;
+  padding: 0.5rem;
+}
+
+.photo-gallery-modal-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 12%);
+  color: rgb(250 247 241 / 94%);
+  font-size: 1.75rem;
+  line-height: 1;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.photo-gallery-modal-nav--prev {
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+}
+
+.photo-gallery-modal-nav--next {
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+.photo-gallery-modal-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .contact-sheet-root {
@@ -1472,7 +1505,7 @@ p {
   }
 
   .door-hero-gallery {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 3 / 4;
   }
 
   .door-gallery-thumb {
@@ -2569,8 +2602,9 @@ p {
 }
 
 .product-card-image {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
+  padding: 0.4rem;
 }
 
 .product-gallery-scroll-hint {
@@ -2803,13 +2837,15 @@ p {
 .door-hero-main {
   position: relative;
   background: transparent;
+  overflow: hidden;
+  border-radius: var(--radius-md);
 }
 
 .door-hero-gallery {
   display: flex;
   align-items: stretch;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 3 / 4;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -2819,6 +2855,7 @@ p {
   border-radius: var(--radius-md);
   background: var(--surface-tint, #f3efe8);
   cursor: default;
+  touch-action: pan-x;
 }
 
 .door-hero-gallery::-webkit-scrollbar {
@@ -2866,9 +2903,40 @@ p {
 .door-hero-image {
   width: 100% !important;
   height: 100% !important;
-  padding: 0;
-  object-fit: cover;
+  padding: 0.75rem;
+  object-fit: contain;
   object-position: center;
+}
+
+.door-hero-gallery-nav {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.5rem;
+  pointer-events: none;
+}
+
+.door-hero-gallery-nav-btn {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: rgb(250 247 241 / 92%);
+  color: var(--ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.door-hero-gallery-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .door-gallery-track {
@@ -3575,7 +3643,7 @@ p {
   }
 
   .door-hero-gallery {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 3 / 4;
     height: auto;
     max-height: none;
   }
