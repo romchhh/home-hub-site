@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminDbEnabled } from "@/lib/adminDbEnabled";
 import { createInquiry } from "@/lib/admin/queries";
+import { sanitizeAttribution } from "@/lib/attribution";
 import { getInquiryRecipients } from "@/lib/inquiryRecipients";
 import { getResendConfig, sendInquiryEmail } from "@/lib/notifyInquiry";
 
@@ -12,6 +13,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
 
+    const attribution = sanitizeAttribution(body);
     const payload = {
       name,
       phone: String(body.phone || "").trim(),
@@ -19,6 +21,7 @@ export async function POST(request: NextRequest) {
       model: String(body.model || "").trim(),
       source: String(body.source || "").trim(),
       message: String(body.message || "").trim(),
+      ...attribution,
     };
 
     const resendReady = Boolean(getResendConfig());

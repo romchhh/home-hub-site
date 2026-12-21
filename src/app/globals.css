@@ -4699,3 +4699,77 @@ body.cookie-banner-open .floating-contact-wrap {
     order: 0;
   }
 }
+
+.campaign-banner {
+  background: #3c2412;
+  color: #f7f4ef;
+  padding: 0.7rem 1.25rem;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.campaign-banner a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.boverket-grant,
+.boverket-grant-body {
+  border: 1px solid rgba(60, 36, 18, 0.12);
+  background: #fff;
+  padding: 1.25rem 1.35rem;
+  display: grid;
+  gap: 0.75rem;
+  border-radius: 1rem;
+}
+
+.boverket-grant-body {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.boverket-grant--short {
+  margin-top: 0.75rem;
+}
+
+.boverket-grant-title {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.boverket-grant-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: block;
+  list-style: disc;
+}
+
+.boverket-grant-list li + li {
+  margin-top: 0.35rem;
+}
+
+.boverket-grant a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.door-back-catalog a {
+  color: inherit;
+}
+
+.door-back-catalog {
+  margin: 0;
+}
+
+.catalog-sort-field {
+  margin-left: auto;
+}
+
+.catalog-sort-select {
+  border: 1px solid rgba(60, 36, 18, 0.16);
+  background: #fff;
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+}

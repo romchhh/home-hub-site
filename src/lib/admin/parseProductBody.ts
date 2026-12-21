@@ -1,4 +1,5 @@
 import type { ProductInput } from "@/lib/admin/queries";
+import { normalizeAvailability } from "@/lib/availability";
 
 export function parseProductBody(body: Record<string, unknown>): ProductInput {
   const gallery = Array.isArray(body.gallery)
@@ -52,5 +53,15 @@ export function parseProductBody(body: Record<string, unknown>): ProductInput {
     featured: body.featured ? 1 : 0,
     published: body.published === false || body.published === 0 ? 0 : 1,
     priority: Number(body.priority) || 0,
+    availability: normalizeAvailability(body.availability),
+    meta_title_sv: String(body.meta_title_sv || ""),
+    meta_title_en: String(body.meta_title_en || ""),
+    meta_description_sv: String(body.meta_description_sv || ""),
+    meta_description_en: String(body.meta_description_en || ""),
+    meta_keywords_sv: String(body.meta_keywords_sv || ""),
+    meta_keywords_en: String(body.meta_keywords_en || ""),
+    og_image: String(body.og_image || ""),
+    h1_sv: String(body.h1_sv || ""),
+    h1_en: String(body.h1_en || ""),
   };
 }

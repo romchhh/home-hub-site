@@ -10,10 +10,14 @@ import {
   MERCHANT_MAX_TRANSIT_DAYS,
   MERCHANT_MIN_HANDLING_DAYS,
   MERCHANT_MIN_TRANSIT_DAYS,
-  merchantAvailabilityDate,
   merchantShippingPriceSek,
 } from "@/lib/seo/merchantFeed";
-import { absoluteUrl, getSiteUrl, siteName } from "@/lib/site";
+import { absoluteUrl, getSiteUrl, schemaBrandName } from "@/lib/site";
+import { openingHoursFromContact } from "@/lib/openingHours";
+import {
+  normalizeAvailability,
+  schemaAvailability,
+} from "@/lib/availability";
 
 const siteUrl = () => getSiteUrl();
 
@@ -33,9 +37,9 @@ export function websiteJsonLd(locale: Locale) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${siteUrl()}/#website`,
-    name: siteName,
+    name: schemaBrandName,
     url: absoluteUrl(locale),
-    inLanguage: locale === "sv" ? "sv-SE" : "en",
+    inLanguage: locale === "sv" ? "sv-SE" : "en-GB",
     publisher: { "@id": `${siteUrl()}/#organization` },
   };
 }
@@ -51,7 +55,7 @@ export function organizationJsonLd(
     "@context": "https://schema.org",
     "@type": ["Organization", "HomeAndConstructionBusiness", "LocalBusiness"],
     "@id": `${siteUrl()}/#organization`,
-    name: siteName,
+    name: schemaBrandName,
     legalName: contact.companyName,
     url: siteUrl(),
     description,
@@ -78,20 +82,10 @@ export function organizationJsonLd(
       longitude: contact.coordinates.lng,
     },
     hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.mapSearchQuery)}`,
-    openingHoursSpecification: [
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "10:00",
-        closes: "18:00",
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: "Saturday",
-        opens: "11:00",
-        closes: "15:00",
-      },
-    ],
+    openingHoursSpecification: openingHoursFromContact(contact).map((spec) => ({
+      "@type": "OpeningHoursSpecification",
+      ...spec,
+    })),
     taxID: tax,
     vatID: tax ? `SE${tax}01` : undefined,
     areaServed: {
@@ -101,7 +95,7 @@ export function organizationJsonLd(
     sameAs: contact.social.map((s) => s.href),
     currenciesAccepted: "SEK",
     paymentAccepted: "Cash, Credit Card, Invoice",
-    inLanguage: locale === "sv" ? "sv-SE" : "en",
+    inLanguage: locale === "sv" ? "sv-SE" : "en-GB",
     contactPoint: [
       {
         "@type": "ContactPoint",
@@ -186,7 +180,7 @@ export function productJsonLd(
     category: model.label,
     material: model.material,
     ...(colorNames.length ? { color: colorNames.join(", ") } : {}),
-    brand: { "@type": "Brand", name: siteName },
+    brand: { "@type": "Brand", name: schemaBrandName },
     manufacturer: { "@id": `${siteUrl()}/#organization` },
     // Google Product rich results require offers.price — omit Offer until a price is published.
     ...(isPricePublished(model.priceSek)
@@ -197,8 +191,7 @@ export function productJsonLd(
             priceCurrency: "SEK",
             price: model.priceSek,
             priceValidUntil: `${new Date().getFullYear() + 1}-12-31`,
-            availability: "https://schema.org/PreOrder",
-            availabilityStarts: merchantAvailabilityDate(),
+            availability: schemaAvailability(normalizeAvailability(model.availability)),
             itemCondition: "https://schema.org/NewCondition",
             seller: { "@id": `${siteUrl()}/#organization` },
             shippingDetails: {
@@ -295,7 +288,7 @@ export function webPageJsonLd(
     description: opts.description,
     isPartOf: { "@id": `${siteUrl()}/#website` },
     about: { "@id": `${siteUrl()}/#organization` },
-    inLanguage: locale === "sv" ? "sv-SE" : "en",
+    inLanguage: locale === "sv" ? "sv-SE" : "en-GB",
   };
 }
 
@@ -309,7 +302,7 @@ export function contactPageJsonLd(locale: Locale, description: string) {
     description,
     isPartOf: { "@id": `${siteUrl()}/#website` },
     mainEntity: { "@id": `${siteUrl()}/#organization` },
-    inLanguage: locale === "sv" ? "sv-SE" : "en",
+    inLanguage: locale === "sv" ? "sv-SE" : "en-GB",
   };
 }
 
@@ -325,6 +318,6 @@ export function collectionPageJsonLd(
     name: opts.name,
     description: opts.description,
     isPartOf: { "@id": `${siteUrl()}/#website` },
-    inLanguage: locale === "sv" ? "sv-SE" : "en",
+    inLanguage: locale === "sv" ? "sv-SE" : "en-GB",
   };
 }

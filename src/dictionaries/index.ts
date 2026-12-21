@@ -58,8 +58,8 @@ const sv = {
     detailTitle: "Design du kan",
     detailTitleEm: "känna.",
     detailText:
-      "Varm mässing, matt metall och genomtänkt beslag. Välj detaljer som förenar känsla och funktion.",
-    detailCta: "Välj beslag",
+      "Handtaget är det första du tar i när du kommer hem. I showroomet i Sundbyberg kan du känna på designhandtag från italienska Dnd och Olivari, portugisiska Tupai och nederländska Formani – och se hur de passar mot dörr och golv.",
+    detailCta: "Kontakta oss",
     servicesTitle: "Från idé",
     servicesTitleEm: "till montering.",
     servicesCta: "Tjänster",
@@ -159,8 +159,16 @@ const sv = {
     priceNote:
       "Priset avser standardmått (dörrar) eller från-pris per m² (golv) och exkluderar montering. Slutligt pris bekräftas i offert efter mått och specifikation.",
     note: "Material, mått och tillgänglighet bekräftas i offerten.",
+    sortLabel: "Sortering",
+    sortDefault: "Standard",
+    sortName: "Namn",
+    sortPriceAsc: "Pris: lägst först",
+    sortPriceDesc: "Pris: högst först",
   },
   doorPage: {
+    backToCatalog: "← Tillbaka till katalogen",
+    availabilityNote:
+      "Tillverkas på beställning – leveranstid bekräftas i offert vid beställning.",
     paintColorNote:
       "Dörren kan målas i valfri RAL- eller NCS-kulör. Kontakta oss så hjälper vi dig att välja.",
     colorLabel: "Välj färg",
@@ -650,8 +658,8 @@ const en: Dictionary = {
     detailTitle: "Design you can",
     detailTitleEm: "feel.",
     detailText:
-      "Warm brass, matt metal and thoughtful hardware. Choose details that unite feeling and function.",
-    detailCta: "Choose hardware",
+      "The handle is the first thing you take hold of when you come home. In the Sundbyberg showroom you can feel designer handles from Italian Dnd and Olivari, Portuguese Tupai and Dutch Formani – and see how they sit with the door and floor.",
+    detailCta: "Contact us",
     servicesTitle: "From idea",
     servicesTitleEm: "to installation.",
     servicesCta: "Services",
@@ -751,8 +759,16 @@ const en: Dictionary = {
     priceNote:
       "Price is for standard sizes (doors) or from-price per m² (flooring) and excludes installation. Final price is confirmed in the quote after measurements and specification.",
     note: "Material, sizes and availability are confirmed in the quote.",
+    sortLabel: "Sort",
+    sortDefault: "Default",
+    sortName: "Name",
+    sortPriceAsc: "Price: low to high",
+    sortPriceDesc: "Price: high to low",
   },
   doorPage: {
+    backToCatalog: "← Back to catalogue",
+    availabilityNote:
+      "Made to order – delivery time is confirmed in the quote upon ordering.",
     paintColorNote:
       "The door can be painted in any RAL or NCS colour. Contact us and we will help you choose.",
     colorLabel: "Choose colour",

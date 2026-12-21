@@ -22,6 +22,19 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
       name_sv: body.name_sv,
       name_en: body.name_en,
       priority: body.priority !== undefined ? Number(body.priority) : undefined,
+      description_sv: body.description_sv,
+      description_en: body.description_en,
+      extra_sv: body.extra_sv,
+      extra_en: body.extra_en,
+      h1_sv: body.h1_sv,
+      h1_en: body.h1_en,
+      meta_title_sv: body.meta_title_sv,
+      meta_title_en: body.meta_title_en,
+      meta_description_sv: body.meta_description_sv,
+      meta_description_en: body.meta_description_en,
+      meta_keywords_sv: body.meta_keywords_sv,
+      meta_keywords_en: body.meta_keywords_en,
+      og_image: body.og_image,
     });
     return NextResponse.json({ success: true });
   } catch (e) {

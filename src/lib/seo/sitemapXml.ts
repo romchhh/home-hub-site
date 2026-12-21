@@ -1,10 +1,13 @@
-import { getModels } from "@/lib/catalog";
+import { getCatalogCategories, getModels } from "@/lib/catalog";
+import { categoryPublicPath } from "@/lib/categoryDefaults";
 import { locales, type Locale } from "@/lib/i18n";
 import { absoluteMediaUrl } from "@/lib/seo/absoluteMedia";
 import { absoluteUrl, getSiteUrl, staticSeoPaths } from "@/lib/site";
 
-/** Public indexable paths — exclude personal/saved state pages. */
-export const indexableStaticPaths = staticSeoPaths.filter((p) => p !== "/catalog/saved");
+/** Public indexable paths — exclude personal/saved and thank-you pages. */
+export const indexableStaticPaths = staticSeoPaths.filter(
+  (p) => p !== "/catalog/saved" && p !== "/tack",
+);
 
 function escapeXml(value: string): string {
   return value
@@ -18,7 +21,7 @@ function escapeXml(value: string): string {
 function hreflangLinks(path: string): string {
   const links = [
     { hreflang: "sv-SE", href: absoluteUrl("sv", path) },
-    { hreflang: "en", href: absoluteUrl("en", path) },
+    { hreflang: "en-GB", href: absoluteUrl("en", path) },
     { hreflang: "x-default", href: absoluteUrl("sv", path) },
   ];
   return links
@@ -95,6 +98,19 @@ export function buildPagesSitemapXml(): string {
           lastmod,
           changefreq: path === "" ? "weekly" : "monthly",
           priority: path === "" ? "1.0" : path === "/catalog" ? "0.9" : path === "/contact" ? "0.85" : "0.75",
+        }),
+      );
+    }
+    const categories = getCatalogCategories(locale as Locale);
+    for (const category of categories) {
+      const path = categoryPublicPath(category.slug);
+      entries.push(
+        urlEntry({
+          loc: absoluteUrl(locale as Locale, path),
+          path,
+          lastmod,
+          changefreq: "weekly",
+          priority: "0.88",
         }),
       );
     }

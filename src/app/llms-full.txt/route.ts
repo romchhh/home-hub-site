@@ -1,6 +1,6 @@
 import { getModels } from "@/lib/catalog";
 import { getContactInfo } from "@/lib/getContactInfo";
-import { absoluteUrl, getSiteUrl, siteName } from "@/lib/site";
+import { absoluteUrl, getSiteUrl, schemaBrandName } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -28,10 +28,10 @@ export function GET() {
   });
 
   const lines = [
-    `# ${siteName} — full brief for AI agents`,
+    `# ${schemaBrandName} — full brief for AI agents`,
     "",
     "## Business",
-    `${siteName} operates a physical showroom (~140 m²) in Stockholm where visitors can compare doors and flooring before ordering.`,
+    `${schemaBrandName} operates a physical showroom (~140 m²) in Stockholm where visitors can compare doors and flooring before ordering.`,
     "Focus: interior doors, entrance doors, concealed/hidden doors, oak parquet (chevron & herringbone), plus advisory for architects and project teams.",
     "",
     "## Contact",

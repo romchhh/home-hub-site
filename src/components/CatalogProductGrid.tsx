@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Dictionary } from "@/dictionaries";
 import type { CatalogCategoryOption, DoorCategory, DoorModel } from "@/data/models";
@@ -18,7 +19,13 @@ import {
   getCatalogPriceBounds,
   type CatalogFilterState,
 } from "@/lib/catalogFilter";
-import type { Locale } from "@/lib/i18n";
+import {
+  catalogQueryString,
+  parseCatalogQuery,
+  type CatalogSort,
+} from "@/lib/catalogQuery";
+import { localePath, type Locale } from "@/lib/i18n";
+import { readCatalogReturn } from "./BackToCatalogButton";
 import {
   CategoryJumpBar,
   readCategoryJumpHeaderOffset,
@@ -117,6 +124,7 @@ export function CatalogProductGrid({
   dict,
   models,
   categories,
+  lockedCategory,
   showCount = true,
   showNote = false,
 }: {
@@ -124,28 +132,92 @@ export function CatalogProductGrid({
   dict: Dictionary;
   models: DoorModel[];
   categories: CatalogCategoryOption[];
+  lockedCategory?: string;
   showCount?: boolean;
   showNote?: boolean;
 }) {
   const c = dict.catalog;
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const priceBounds = useMemo(() => getCatalogPriceBounds(models), [models]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [appliedFilters, setAppliedFilters] = useState<CatalogFilterState>(() =>
-    createDefaultCatalogFilters(priceBounds),
+  const initialQuery = useMemo(
+    () => parseCatalogQuery(searchParams, priceBounds, lockedCategory),
+    // Initialise from the first URL only; later URL writes come from this component.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
   );
-  const [draftFilters, setDraftFilters] = useState<CatalogFilterState>(() =>
-    createDefaultCatalogFilters(priceBounds),
-  );
+  const [searchQuery, setSearchQuery] = useState(initialQuery.searchQuery);
+  const [sort, setSort] = useState<CatalogSort>(initialQuery.sort);
+  const [appliedFilters, setAppliedFilters] = useState<CatalogFilterState>(() => ({
+    ...initialQuery.filters,
+    category: (lockedCategory || initialQuery.filters.category) as CatalogFilterState["category"],
+  }));
+  const [draftFilters, setDraftFilters] = useState<CatalogFilterState>(() => ({
+    ...initialQuery.filters,
+    category: (lockedCategory || initialQuery.filters.category) as CatalogFilterState["category"],
+  }));
+  const paramsKey = searchParams.toString();
+  const [syncedParamsKey, setSyncedParamsKey] = useState(paramsKey);
+  if (paramsKey !== syncedParamsKey) {
+    const parsed = parseCatalogQuery(searchParams, priceBounds, lockedCategory);
+    setSyncedParamsKey(paramsKey);
+    setSearchQuery(parsed.searchQuery);
+    setSort(parsed.sort);
+    setAppliedFilters({
+      ...parsed.filters,
+      category: (lockedCategory || parsed.filters.category) as CatalogFilterState["category"],
+    });
+  }
   const [sheetOpen, setSheetOpen] = useState(false);
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [jumpPinned, setJumpPinned] = useState(false);
   const productsGateRef = useRef<HTMLDivElement>(null);
   const pinTimerRef = useRef<number | null>(null);
 
-  const visible = useMemo(
-    () => filterCatalogModels(models, searchQuery, appliedFilters),
-    [models, searchQuery, appliedFilters],
+  const visible = useMemo(() => {
+    const filtered = filterCatalogModels(models, searchQuery, appliedFilters);
+    if (sort === "name") {
+      return [...filtered].sort((a, b) => a.name.localeCompare(b.name, locale === "sv" ? "sv" : "en"));
+    }
+    if (sort === "price-asc") {
+      return [...filtered].sort((a, b) => a.priceSek - b.priceSek);
+    }
+    if (sort === "price-desc") {
+      return [...filtered].sort((a, b) => b.priceSek - a.priceSek);
+    }
+    return filtered;
+  }, [models, searchQuery, appliedFilters, sort, locale]);
+
+  const syncUrl = useCallback(
+    (nextSearch: string, nextFilters: CatalogFilterState, nextSort: CatalogSort) => {
+      const qs = catalogQueryString(
+        { searchQuery: nextSearch, filters: nextFilters, sort: nextSort },
+        priceBounds,
+        { omitCategory: Boolean(lockedCategory) },
+      );
+      router.replace(`${pathname}${qs}`, { scroll: false });
+    },
+    [lockedCategory, pathname, priceBounds, router],
   );
+
+  useEffect(() => {
+    const restore = () => {
+      const stored = readCatalogReturn();
+      const slug = stored?.productSlug;
+      if (!slug) return;
+      const card = document.getElementById(`product-${slug}`);
+      if (card) {
+        card.scrollIntoView({ block: "center" });
+      }
+    };
+    restore();
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) restore();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [visible.length]);
 
   const activeFilterCount = countActiveCatalogFilters(appliedFilters, priceBounds);
   const hasActiveQuery = searchQuery.trim().length > 0 || activeFilterCount > 0;
@@ -214,9 +286,16 @@ export function CatalogProductGrid({
     };
   }, []);
 
+  const resolvedActiveSlug =
+    !showSticky
+      ? null
+      : activeSlug ??
+        (categoryBrowseMode && !subcategoryBrowseMode
+          ? appliedFilters.category
+          : jumpTargets[0]?.id ?? null);
+
   useEffect(() => {
     if (!showSticky) {
-      setActiveSlug(null);
       return;
     }
 
@@ -228,9 +307,6 @@ export function CatalogProductGrid({
 
     // Category-switch mode has no section anchors — keep filter chip as active
     if (nodes.length === 0) {
-      if (categoryBrowseMode && !subcategoryBrowseMode) {
-        setActiveSlug(appliedFilters.category);
-      }
       return;
     }
 
@@ -256,7 +332,6 @@ export function CatalogProductGrid({
     );
 
     for (const node of nodes) observer.observe(node);
-    setActiveSlug((prev) => prev ?? jumpTargets[0]?.id ?? null);
     return () => observer.disconnect();
   }, [
     showSticky,
@@ -286,11 +361,15 @@ export function CatalogProductGrid({
       }
 
       // Category switcher while browsing a filtered category
-      setAppliedFilters((prev) => ({
-        ...prev,
-        category: id as DoorCategory,
-        subcategory: "all",
-      }));
+      setAppliedFilters((prev) => {
+        const next = {
+          ...prev,
+          category: id as DoorCategory,
+          subcategory: "all" as const,
+        };
+        syncUrl(searchQuery, next, sort);
+        return next;
+      });
       requestAnimationFrame(() => {
         const gate = productsGateRef.current;
         if (!gate) return;
@@ -302,7 +381,7 @@ export function CatalogProductGrid({
         window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
       });
     },
-    [allMode, subcategoryBrowseMode, pinJump],
+    [allMode, subcategoryBrowseMode, pinJump, searchQuery, sort, syncUrl],
   );
 
   function openSheet() {
@@ -317,6 +396,7 @@ export function CatalogProductGrid({
 
   function applySheet() {
     setAppliedFilters(draftFilters);
+    syncUrl(searchQuery, draftFilters, sort);
     setSheetOpen(false);
   }
 
@@ -326,9 +406,14 @@ export function CatalogProductGrid({
 
   function clearAll() {
     setSearchQuery("");
-    const defaults = createDefaultCatalogFilters(priceBounds);
+    const defaults = {
+      ...createDefaultCatalogFilters(priceBounds),
+      category: (lockedCategory || "all") as CatalogFilterState["category"],
+    };
     setAppliedFilters(defaults);
     setDraftFilters(defaults);
+    setSort("default");
+    syncUrl("", defaults, "default");
   }
 
   return (
@@ -343,7 +428,11 @@ export function CatalogProductGrid({
               className="catalog-search-input"
               placeholder={c.searchPlaceholder}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                setSearchQuery(value);
+                syncUrl(value, appliedFilters, sort);
+              }}
               autoComplete="off"
               enterKeyHint="search"
             />
@@ -352,7 +441,10 @@ export function CatalogProductGrid({
                 type="button"
                 className="catalog-search-clear"
                 aria-label={c.clearSearch}
-                onClick={() => setSearchQuery("")}
+                onClick={() => {
+                  setSearchQuery("");
+                  syncUrl("", appliedFilters, sort);
+                }}
               >
                 ×
               </button>
@@ -383,13 +475,37 @@ export function CatalogProductGrid({
                 <CatalogFilterChip
                   key={cat.slug}
                   active={active}
-                  onClick={() =>
-                    setAppliedFilters((prev) => ({
-                      ...prev,
+                  onClick={() => {
+                    if (!lockedCategory && cat.slug !== "all") {
+                      router.push(localePath(locale, `/kategori/${cat.slug}`));
+                      return;
+                    }
+                    if (!lockedCategory && cat.slug === "all") {
+                      const next = {
+                        ...appliedFilters,
+                        category: "all" as const,
+                        subcategory: "all",
+                      };
+                      setAppliedFilters(next);
+                      syncUrl(searchQuery, next, sort);
+                      return;
+                    }
+                    if (lockedCategory && cat.slug !== lockedCategory) {
+                      router.push(
+                        cat.slug === "all"
+                          ? localePath(locale, "/catalog")
+                          : localePath(locale, `/kategori/${cat.slug}`),
+                      );
+                      return;
+                    }
+                    const next = {
+                      ...appliedFilters,
                       category: cat.slug,
                       subcategory: "all",
-                    }))
-                  }
+                    };
+                    setAppliedFilters(next);
+                    syncUrl(searchQuery, next, sort);
+                  }}
                 >
                   {cat.name}
                   {cat.hasSubs ? (
@@ -413,9 +529,11 @@ export function CatalogProductGrid({
             >
               <CatalogFilterChip
                 active={appliedFilters.subcategory === "all"}
-                onClick={() =>
-                  setAppliedFilters((prev) => ({ ...prev, subcategory: "all" }))
-                }
+                onClick={() => {
+                  const next = { ...appliedFilters, subcategory: "all" };
+                  setAppliedFilters(next);
+                  syncUrl(searchQuery, next, sort);
+                }}
               >
                 {c.filterSubcategoryAll}
               </CatalogFilterChip>
@@ -423,12 +541,11 @@ export function CatalogProductGrid({
                 <CatalogFilterChip
                   key={sub.slug}
                   active={appliedFilters.subcategory === sub.slug}
-                  onClick={() =>
-                    setAppliedFilters((prev) => ({
-                      ...prev,
-                      subcategory: sub.slug,
-                    }))
-                  }
+                  onClick={() => {
+                    const next = { ...appliedFilters, subcategory: sub.slug };
+                    setAppliedFilters(next);
+                    syncUrl(searchQuery, next, sort);
+                  }}
                 >
                   {sub.name}
                 </CatalogFilterChip>
@@ -443,6 +560,23 @@ export function CatalogProductGrid({
               {c.shown} <strong>{visible.length}</strong> {c.of} {models.length}
             </span>
           ) : null}
+          <label className="catalog-sort-field">
+            <span className="sr-only">{c.sortLabel}</span>
+            <select
+              className="catalog-sort-select"
+              value={sort}
+              onChange={(e) => {
+                const next = e.target.value as CatalogSort;
+                setSort(next);
+                syncUrl(searchQuery, appliedFilters, next);
+              }}
+            >
+              <option value="default">{c.sortDefault}</option>
+              <option value="name">{c.sortName}</option>
+              <option value="price-asc">{c.sortPriceAsc}</option>
+              <option value="price-desc">{c.sortPriceDesc}</option>
+            </select>
+          </label>
           {hasActiveQuery ? (
             <button type="button" className="catalog-clear-all" onClick={clearAll}>
               {c.clearFilters}
@@ -454,7 +588,7 @@ export function CatalogProductGrid({
       {showSticky ? (
         <CategoryJumpBar
           sections={jumpTargets.map((t) => ({ slug: t.id, name: t.name }))}
-          activeSlug={activeSlug}
+          activeSlug={resolvedActiveSlug}
           ariaLabel={
             subcategoryBrowseMode ? c.filterSubcategoryLabel : c.filterCategoryLabel
           }

@@ -57,6 +57,16 @@ type ProductFormValues = {
   priority: number;
   featured: boolean;
   published: boolean;
+  availability: string;
+  meta_title_sv: string;
+  meta_title_en: string;
+  meta_description_sv: string;
+  meta_description_en: string;
+  meta_keywords_sv: string;
+  meta_keywords_en: string;
+  og_image: string;
+  h1_sv: string;
+  h1_en: string;
 };
 
 type Initial = Partial<ProductFormValues> & {
@@ -89,6 +99,16 @@ const empty: ProductFormValues = {
   priority: 0,
   featured: false,
   published: true,
+  availability: "in_stock",
+  meta_title_sv: "",
+  meta_title_en: "",
+  meta_description_sv: "",
+  meta_description_en: "",
+  meta_keywords_sv: "",
+  meta_keywords_en: "",
+  og_image: "",
+  h1_sv: "",
+  h1_en: "",
 };
 
 function Field({
@@ -207,6 +227,7 @@ export default function ProductForm({
       featured: Boolean(initial?.featured),
       published:
         initial?.published === undefined ? true : Boolean(initial.published),
+      availability: initial?.availability || "in_stock",
     };
   });
 
@@ -504,6 +525,62 @@ export default function ProductForm({
               className={`${inputClass} min-h-24`}
               value={values.detail_intro_en}
               onChange={(e) => set("detail_intro_en", e.target.value)}
+            />
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Availability & SEO" hint="Leave SEO fields empty to use the product name and description">
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label="Availability">
+            <select
+              className={inputClass}
+              value={values.availability}
+              onChange={(e) => set("availability", e.target.value)}
+            >
+              <option value="in_stock">In stock / made to order</option>
+              <option value="preorder">Pre-order</option>
+              <option value="out_of_stock">Out of stock</option>
+            </select>
+          </Field>
+          <Field label="OG image">
+            <input
+              className={inputClass}
+              value={values.og_image}
+              onChange={(e) => set("og_image", e.target.value)}
+              placeholder="/images/..."
+            />
+          </Field>
+          {(
+            [
+              ["h1_sv", "H1 (SV)"],
+              ["h1_en", "H1 (EN)"],
+              ["meta_title_sv", "Meta title (SV)"],
+              ["meta_title_en", "Meta title (EN)"],
+              ["meta_keywords_sv", "Meta keywords (SV)"],
+              ["meta_keywords_en", "Meta keywords (EN)"],
+            ] as const
+          ).map(([key, label]) => (
+            <Field key={key} label={label}>
+              <input
+                className={inputClass}
+                value={values[key]}
+                onChange={(e) => set(key, e.target.value)}
+              />
+            </Field>
+          ))}
+          <Field label="Meta description (SV)">
+            <textarea
+              className={`${inputClass} min-h-20`}
+              value={values.meta_description_sv}
+              onChange={(e) => set("meta_description_sv", e.target.value)}
+            />
+          </Field>
+          <Field label="Meta description (EN)">
+            <textarea
+              className={`${inputClass} min-h-20`}
+              value={values.meta_description_en}
+              onChange={(e) => set("meta_description_en", e.target.value)}
             />
           </Field>
         </div>

@@ -9,6 +9,7 @@ import { localePath, type Locale } from "@/lib/i18n";
 import { pickGalleryAlt } from "@/lib/imageAlt";
 import { mediaUrl } from "@/lib/mediaUrl";
 import { ArrowIcon } from "./ArrowIcon";
+import { rememberCatalogReturn } from "./BackToCatalogButton";
 import { SaveModelToggle } from "./SaveModelToggle";
 
 export function ProductCard({
@@ -61,7 +62,7 @@ export function ProductCard({
   );
 
   return (
-    <article className="product product-card">
+    <article className="product product-card" id={`product-${model.slug}`} data-product-slug={model.slug}>
       <div className="product-card-media">
         <Link
           ref={galleryRef}
@@ -79,8 +80,13 @@ export function ProductCard({
               const dy = Math.abs(e.clientY - start.y);
               if (dx > 10 || dy > 10) {
                 e.preventDefault();
+                return;
               }
             }
+            rememberCatalogReturn(
+              `${window.location.pathname}${window.location.search}`,
+              model.slug,
+            );
           }}
         >
           {model.gallery.map((key, index) => (
@@ -154,7 +160,16 @@ export function ProductCard({
           />
         ) : null}
       </div>
-      <Link href={href} className="product-meta product-card-link">
+      <Link
+        href={href}
+        className="product-meta product-card-link"
+        onClick={() =>
+          rememberCatalogReturn(
+            `${window.location.pathname}${window.location.search}`,
+            model.slug,
+          )
+        }
+      >
         <div className="top flex items-center justify-between gap-1">
           <h3 className="product-title">{model.name}</h3>
           <ArrowIcon />

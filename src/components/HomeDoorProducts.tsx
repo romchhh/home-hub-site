@@ -119,7 +119,6 @@ export function HomeDoorProducts({
     );
 
     for (const node of nodes) observer.observe(node);
-    setActiveSlug((prev) => prev ?? jumpTargets[0]?.id ?? null);
     return () => observer.disconnect();
   }, [jumpTargets]);
 
@@ -138,7 +137,7 @@ export function HomeDoorProducts({
     <>
       <CategoryJumpBar
         sections={jumpTargets.map((t) => ({ slug: t.id, name: t.name }))}
-        activeSlug={activeSlug}
+        activeSlug={activeSlug ?? jumpTargets[0]?.id ?? null}
         ariaLabel={c.filterCategoryLabel}
         gateRef={gateRef}
         pinned={jumpPinned}

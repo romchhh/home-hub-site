@@ -11,7 +11,9 @@ import { localePath, type Locale } from "@/lib/i18n";
 import { pickGalleryAlt } from "@/lib/imageAlt";
 import { mediaUrl } from "@/lib/mediaUrl";
 import type { ProductReview } from "@/lib/productReviewTypes";
-import { merchantAvailabilityLabel } from "@/lib/seo/merchantFeed";
+import { categoryPublicPath } from "@/lib/categoryDefaults";
+import { BackToCatalogButton } from "./BackToCatalogButton";
+import { BoverketGrantBlock } from "./BoverketGrantBlock";
 import { DoorRequestPill } from "./DoorRequestPill";
 import { PhotoGalleryModal } from "./PhotoGalleryModal";
 import { ProductCard } from "./ProductCard";
@@ -94,14 +96,26 @@ export function DoorDetailView({
     { id: "reviews", label: d.tabs.reviews },
   ];
 
+  const categoryHref = localePath(locale, categoryPublicPath(model.category));
+  const categoryLabel = model.subcategory?.name
+    ? `${model.label}`
+    : model.label;
+
   return (
     <div className="door-page">
+      <BackToCatalogButton
+        locale={locale}
+        label={d.backToCatalog}
+        fallbackHref={categoryHref}
+      />
       <nav className="door-breadcrumb text-label text-muted" aria-label="Breadcrumb">
         <Link href={localePath(locale, "/")}>{dict.nav.home}</Link>
         <span aria-hidden> / </span>
         <Link href={localePath(locale, "/catalog")}>{c.breadcrumb}</Link>
         <span aria-hidden> / </span>
-        <span>{model.name}</span>
+        <Link href={categoryHref}>{categoryLabel}</Link>
+        <span aria-hidden> / </span>
+        <span>{model.h1 || model.name}</span>
       </nav>
 
       <div className="door-hero">
@@ -169,16 +183,17 @@ export function DoorDetailView({
           <span className="product-tag door-hero-tag">
             {model.subcategory?.name || model.label}
           </span>
-          <h1 className="door-hero-title">{model.name}</h1>
+          <h1 className="door-hero-title">{model.h1 || model.name}</h1>
           {priceLabel ? <p className="door-hero-price">{priceLabel}</p> : null}
-          {priceLabel ? (
-            <p className="door-hero-availability text-body-sm text-muted">
-              {merchantAvailabilityLabel(locale)}
-            </p>
-          ) : null}
+          <p className="door-hero-availability text-body-sm text-muted">
+            {d.availabilityNote}
+          </p>
           <p className="door-hero-lead text-body-sm text-muted">{model.description}</p>
           {showPaintNote ? (
             <p className="door-paint-note text-body-sm text-muted">{d.paintColorNote}</p>
+          ) : null}
+          {model.category === "entrance" ? (
+            <BoverketGrantBlock locale={locale} variant="short" />
           ) : null}
 
           <SaveModelToggle

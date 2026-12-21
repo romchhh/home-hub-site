@@ -1,14 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/dictionaries";
 import {
+  COOKIE_CONSENT_EVENT,
   readCookieConsent,
   writeCookieConsent,
   type CookieConsent,
 } from "@/lib/cookieConsent";
 import { localePath, type Locale } from "@/lib/i18n";
+
+function subscribe(onStoreChange: () => void) {
+  window.addEventListener(COOKIE_CONSENT_EVENT, onStoreChange);
+  window.addEventListener("storage", onStoreChange);
+  return () => {
+    window.removeEventListener(COOKIE_CONSENT_EVENT, onStoreChange);
+    window.removeEventListener("storage", onStoreChange);
+  };
+}
+
+function getConsentSnapshot() {
+  return readCookieConsent();
+}
+
+function getServerConsentSnapshot() {
+  return "pending" as const;
+}
 
 export function CookieConsentBanner({
   locale,
@@ -17,20 +35,21 @@ export function CookieConsentBanner({
   locale: Locale;
   dict: Dictionary;
 }) {
-  const [visible, setVisible] = useState(false);
+  const consent = useSyncExternalStore(
+    subscribe,
+    getConsentSnapshot,
+    getServerConsentSnapshot,
+  );
+  const visible = consent === null;
   const c = dict.cookieBanner;
 
   useEffect(() => {
-    const existing = readCookieConsent();
-    if (!existing) {
-      setVisible(true);
-      document.body.classList.add("cookie-banner-open");
-    }
-  }, []);
+    document.body.classList.toggle("cookie-banner-open", visible);
+    return () => document.body.classList.remove("cookie-banner-open");
+  }, [visible]);
 
   function choose(value: CookieConsent) {
     writeCookieConsent(value);
-    setVisible(false);
   }
 
   if (!visible) return null;

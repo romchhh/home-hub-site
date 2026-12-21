@@ -15,7 +15,7 @@ export const GA_MEASUREMENT_ID = "G-BRDQP3CR67";
  * Loads GA4 only after the visitor accepts analytics cookies.
  * Placed in the root layout so it is not nested inside client providers incorrectly.
  */
-export function GoogleAnalytics() {
+export function GoogleAnalytics({ gaId = GA_MEASUREMENT_ID }: { gaId?: string }) {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -27,6 +27,6 @@ export function GoogleAnalytics() {
     return () => window.removeEventListener(COOKIE_CONSENT_EVENT, sync);
   }, []);
 
-  if (!enabled) return null;
-  return <NextGoogleAnalytics gaId={GA_MEASUREMENT_ID} />;
+  if (!enabled || !gaId.trim()) return null;
+  return <NextGoogleAnalytics gaId={gaId.trim()} />;
 }

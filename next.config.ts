@@ -40,6 +40,11 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        source: "/kategori/:slug",
+        destination: "/sv/kategori/:slug",
+        permanent: false,
+      },
+      {
         source: "/about",
         destination: "/sv/about",
         permanent: false,

@@ -9,6 +9,19 @@ type Category = {
   name_sv: string;
   name_en: string;
   priority: number;
+  description_sv: string;
+  description_en: string;
+  extra_sv: string;
+  extra_en: string;
+  h1_sv: string;
+  h1_en: string;
+  meta_title_sv: string;
+  meta_title_en: string;
+  meta_description_sv: string;
+  meta_description_en: string;
+  meta_keywords_sv: string;
+  meta_keywords_en: string;
+  og_image: string;
 };
 
 type Subcategory = {
@@ -21,7 +34,25 @@ type Subcategory = {
 };
 
 function categoryKey(row: Category) {
-  return `${row.slug}|${row.name_sv}|${row.name_en}|${row.priority}`;
+  return [
+    row.slug,
+    row.name_sv,
+    row.name_en,
+    row.priority,
+    row.description_sv,
+    row.description_en,
+    row.extra_sv,
+    row.extra_en,
+    row.h1_sv,
+    row.h1_en,
+    row.meta_title_sv,
+    row.meta_title_en,
+    row.meta_description_sv,
+    row.meta_description_en,
+    row.meta_keywords_sv,
+    row.meta_keywords_en,
+    row.og_image,
+  ].join("|");
 }
 
 function subcategoryKey(row: Subcategory) {
@@ -443,6 +474,86 @@ export default function CategoriesManager({
 
                 {open ? (
                   <div className="space-y-4 px-4 py-4">
+                    <div className="grid gap-3 md:grid-cols-2">
+                      {(
+                        [
+                          ["description_sv", "Description (SV)"],
+                          ["description_en", "Description (EN)"],
+                          ["h1_sv", "H1 (SV)"],
+                          ["h1_en", "H1 (EN)"],
+                          ["meta_title_sv", "Meta title (SV)"],
+                          ["meta_title_en", "Meta title (EN)"],
+                          ["meta_description_sv", "Meta description (SV)"],
+                          ["meta_description_en", "Meta description (EN)"],
+                          ["meta_keywords_sv", "Meta keywords (SV)"],
+                          ["meta_keywords_en", "Meta keywords (EN)"],
+                          ["og_image", "OG image"],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <label key={key} className="block">
+                          <span className="mb-1 block text-[11px] font-medium tracking-wide text-gray-500 uppercase">
+                            {label}
+                          </span>
+                          {key.includes("description") || key.startsWith("extra") ? (
+                            <textarea
+                              className={`${cellClass} min-h-20`}
+                              value={cat[key] || ""}
+                              onChange={(e) =>
+                                setCategories((prev) =>
+                                  prev.map((r) =>
+                                    r.id === cat.id ? { ...r, [key]: e.target.value } : r,
+                                  ),
+                                )
+                              }
+                            />
+                          ) : (
+                            <input
+                              className={cellClass}
+                              value={cat[key] || ""}
+                              onChange={(e) =>
+                                setCategories((prev) =>
+                                  prev.map((r) =>
+                                    r.id === cat.id ? { ...r, [key]: e.target.value } : r,
+                                  ),
+                                )
+                              }
+                            />
+                          )}
+                        </label>
+                      ))}
+                      <label className="block md:col-span-2">
+                        <span className="mb-1 block text-[11px] font-medium tracking-wide text-gray-500 uppercase">
+                          Extra content (SV) — e.g. Boverket grant for ytterdörrar
+                        </span>
+                        <textarea
+                          className={`${cellClass} min-h-32`}
+                          value={cat.extra_sv || ""}
+                          onChange={(e) =>
+                            setCategories((prev) =>
+                              prev.map((r) =>
+                                r.id === cat.id ? { ...r, extra_sv: e.target.value } : r,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                      <label className="block md:col-span-2">
+                        <span className="mb-1 block text-[11px] font-medium tracking-wide text-gray-500 uppercase">
+                          Extra content (EN)
+                        </span>
+                        <textarea
+                          className={`${cellClass} min-h-32`}
+                          value={cat.extra_en || ""}
+                          onChange={(e) =>
+                            setCategories((prev) =>
+                              prev.map((r) =>
+                                r.id === cat.id ? { ...r, extra_en: e.target.value } : r,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <h4 className="text-sm font-semibold text-gray-900">

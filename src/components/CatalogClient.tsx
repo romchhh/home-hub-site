@@ -10,11 +10,13 @@ export function CatalogClient({
   dict,
   models,
   categories,
+  lockedCategory,
 }: {
   locale: Locale;
   dict: Dictionary;
   models: DoorModel[];
   categories: CatalogCategoryOption[];
+  lockedCategory?: string;
 }) {
   return (
     <section className="catalog-body site-section site-section--tight-top">
@@ -23,6 +25,7 @@ export function CatalogClient({
         dict={dict}
         models={models}
         categories={categories}
+        lockedCategory={lockedCategory}
         showCount
         showNote
       />

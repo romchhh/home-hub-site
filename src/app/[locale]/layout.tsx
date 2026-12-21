@@ -1,3 +1,6 @@
+import { AttributionCapture } from "@/components/AttributionCapture";
+import { CampaignBanner } from "@/components/CampaignBanner";
+import { Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { LocaleHtmlLang } from "@/components/LocaleHtmlLang";
 import { ScrollToTopOnNavigate } from "@/components/ScrollToTopOnNavigate";
@@ -10,6 +13,7 @@ import { RequestProvider } from "@/context/RequestContext";
 import { SavedItemsProvider } from "@/context/SavedItemsContext";
 import { getDictionary } from "@/dictionaries";
 import { getContactInfo } from "@/lib/getContactInfo";
+import { getActiveCampaignBanners } from "@/lib/getSiteContent";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonLd";
 import { isLocale, locales, type Locale } from "@/lib/i18n";
 
@@ -33,12 +37,17 @@ export default async function LocaleLayout({
   const locale = localeParam as Locale;
   const dict = getDictionary(locale);
   const contact = getContactInfo();
+  const campaigns = getActiveCampaignBanners();
 
   return (
     <RequestProvider dict={dict} messengers={contact.messengers}>
       <SavedItemsProvider>
         <LocaleHtmlLang locale={locale} />
-        <ScrollToTopOnNavigate />
+        <AttributionCapture />
+        <Suspense fallback={null}>
+          <ScrollToTopOnNavigate />
+        </Suspense>
+        <CampaignBanner locale={locale} campaigns={campaigns} />
         <JsonLd
           data={[
             organizationJsonLd(locale, dict.meta.description, contact),
@@ -46,7 +55,7 @@ export default async function LocaleLayout({
           ]}
         />
         <Header locale={locale} dict={dict} />
-        <main lang={locale} className="page-gutter-x flex-1">
+        <main lang={locale === "en" ? "en-GB" : "sv-SE"} className="page-gutter-x flex-1">
           {children}
         </main>
         <Footer locale={locale} dict={dict} contact={contact} />

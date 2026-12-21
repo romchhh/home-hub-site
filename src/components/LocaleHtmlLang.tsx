@@ -10,7 +10,7 @@ export function LocaleHtmlLang({ locale }: { locale: Locale }) {
     <>
       <script
         dangerouslySetInnerHTML={{
-          __html: `document.documentElement.lang=${JSON.stringify(locale)};`,
+          __html: `document.documentElement.lang=${JSON.stringify(locale === "en" ? "en-GB" : "sv-SE")};`,
         }}
       />
       <LocaleHtmlLangClient locale={locale} />

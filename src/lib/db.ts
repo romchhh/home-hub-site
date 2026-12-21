@@ -3,6 +3,8 @@ import fs from "fs";
 import path from "path";
 import { getStaticCatalogSeed } from "@/data/models";
 import { isAdminDbEnabled } from "@/lib/adminDbEnabled";
+import { categoryContentDefaults } from "@/lib/categoryDefaults";
+import { sanitizePublicCopy } from "@/lib/publicCopy";
 
 type SqliteDb = BetterSqlite3.Database;
 
@@ -29,6 +31,8 @@ export function getDb(): SqliteDb {
   db.pragma("foreign_keys = ON");
   migrate(db);
   seedIfEmpty(db);
+  backfillCategoryContent(db);
+  sanitizeStoredPublicCopy(db);
   return db;
 }
 
@@ -131,6 +135,58 @@ function migrate(database: SqliteDb) {
     "subcategory_id",
     "INTEGER REFERENCES subcategories(id) ON DELETE SET NULL",
   );
+
+  const categoryColumns: [string, string][] = [
+    ["description_sv", "TEXT NOT NULL DEFAULT ''"],
+    ["description_en", "TEXT NOT NULL DEFAULT ''"],
+    ["extra_sv", "TEXT NOT NULL DEFAULT ''"],
+    ["extra_en", "TEXT NOT NULL DEFAULT ''"],
+    ["h1_sv", "TEXT NOT NULL DEFAULT ''"],
+    ["h1_en", "TEXT NOT NULL DEFAULT ''"],
+    ["meta_title_sv", "TEXT NOT NULL DEFAULT ''"],
+    ["meta_title_en", "TEXT NOT NULL DEFAULT ''"],
+    ["meta_description_sv", "TEXT NOT NULL DEFAULT ''"],
+    ["meta_description_en", "TEXT NOT NULL DEFAULT ''"],
+    ["meta_keywords_sv", "TEXT NOT NULL DEFAULT ''"],
+    ["meta_keywords_en", "TEXT NOT NULL DEFAULT ''"],
+    ["og_image", "TEXT NOT NULL DEFAULT ''"],
+  ];
+  for (const [column, definition] of categoryColumns) {
+    ensureColumn(database, "categories", column, definition);
+  }
+
+  const productColumns: [string, string][] = [
+    ["availability", "TEXT NOT NULL DEFAULT 'in_stock'"],
+    ["meta_title_sv", "TEXT NOT NULL DEFAULT ''"],
+    ["meta_title_en", "TEXT NOT NULL DEFAULT ''"],
+    ["meta_description_sv", "TEXT NOT NULL DEFAULT ''"],
+    ["meta_description_en", "TEXT NOT NULL DEFAULT ''"],
+    ["meta_keywords_sv", "TEXT NOT NULL DEFAULT ''"],
+    ["meta_keywords_en", "TEXT NOT NULL DEFAULT ''"],
+    ["og_image", "TEXT NOT NULL DEFAULT ''"],
+    ["h1_sv", "TEXT NOT NULL DEFAULT ''"],
+    ["h1_en", "TEXT NOT NULL DEFAULT ''"],
+  ];
+  for (const [column, definition] of productColumns) {
+    ensureColumn(database, "products", column, definition);
+  }
+
+  const inquiryColumns: [string, string][] = [
+    ["utm_source", "TEXT NOT NULL DEFAULT ''"],
+    ["utm_medium", "TEXT NOT NULL DEFAULT ''"],
+    ["utm_campaign", "TEXT NOT NULL DEFAULT ''"],
+    ["utm_term", "TEXT NOT NULL DEFAULT ''"],
+    ["utm_content", "TEXT NOT NULL DEFAULT ''"],
+    ["gclid", "TEXT NOT NULL DEFAULT ''"],
+    ["page_url", "TEXT NOT NULL DEFAULT ''"],
+  ];
+  for (const [column, definition] of inquiryColumns) {
+    ensureColumn(database, "inquiries", column, definition);
+  }
+
+  backfillCategoryContent(database);
+  sanitizeStoredPublicCopy(database);
+  migrateLegacyOpeningHours(database);
 }
 
 function ensureColumn(
@@ -142,6 +198,176 @@ function ensureColumn(
   const cols = database.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
   if (cols.some((c) => c.name === column)) return;
   database.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
+function backfillCategoryContent(database: SqliteDb) {
+  const rows = database
+    .prepare(
+      `SELECT id, slug, description_sv, description_en, extra_sv, extra_en,
+              h1_sv, h1_en, meta_title_sv, meta_title_en,
+              meta_description_sv, meta_description_en,
+              meta_keywords_sv, meta_keywords_en, og_image
+       FROM categories`,
+    )
+    .all() as {
+    id: number;
+    slug: string;
+    description_sv: string;
+    description_en: string;
+    extra_sv: string;
+    extra_en: string;
+    h1_sv: string;
+    h1_en: string;
+    meta_title_sv: string;
+    meta_title_en: string;
+    meta_description_sv: string;
+    meta_description_en: string;
+    meta_keywords_sv: string;
+    meta_keywords_en: string;
+    og_image: string;
+  }[];
+
+  const update = database.prepare(`
+    UPDATE categories SET
+      description_sv = ?, description_en = ?, extra_sv = ?, extra_en = ?,
+      h1_sv = ?, h1_en = ?, meta_title_sv = ?, meta_title_en = ?,
+      meta_description_sv = ?, meta_description_en = ?,
+      meta_keywords_sv = ?, meta_keywords_en = ?, og_image = ?
+    WHERE id = ?
+  `);
+
+  for (const row of rows) {
+    const defaults = categoryContentDefaults(row.slug);
+    const next = {
+      description_sv: row.description_sv || defaults.description_sv,
+      description_en: row.description_en || defaults.description_en,
+      extra_sv: row.extra_sv || defaults.extra_sv,
+      extra_en: row.extra_en || defaults.extra_en,
+      h1_sv: row.h1_sv || defaults.h1_sv,
+      h1_en: row.h1_en || defaults.h1_en,
+      meta_title_sv: row.meta_title_sv || defaults.meta_title_sv,
+      meta_title_en: row.meta_title_en || defaults.meta_title_en,
+      meta_description_sv: row.meta_description_sv || defaults.meta_description_sv,
+      meta_description_en: row.meta_description_en || defaults.meta_description_en,
+      meta_keywords_sv: row.meta_keywords_sv || defaults.meta_keywords_sv,
+      meta_keywords_en: row.meta_keywords_en || defaults.meta_keywords_en,
+      og_image: row.og_image || defaults.og_image,
+    };
+    const changed = (Object.keys(next) as (keyof typeof next)[]).some(
+      (key) => next[key] !== row[key],
+    );
+    if (!changed) continue;
+    update.run(
+      next.description_sv,
+      next.description_en,
+      next.extra_sv,
+      next.extra_en,
+      next.h1_sv,
+      next.h1_en,
+      next.meta_title_sv,
+      next.meta_title_en,
+      next.meta_description_sv,
+      next.meta_description_en,
+      next.meta_keywords_sv,
+      next.meta_keywords_en,
+      next.og_image,
+      row.id,
+    );
+  }
+}
+
+function sanitizeStoredPublicCopy(database: SqliteDb) {
+  const products = database
+    .prepare(
+      `SELECT id, description_sv, description_en, detail_intro_sv, detail_intro_en,
+              detail_bullets_json, specs_json, label_sv, label_en
+       FROM products`,
+    )
+    .all() as {
+    id: number;
+    description_sv: string;
+    description_en: string;
+    detail_intro_sv: string;
+    detail_intro_en: string;
+    detail_bullets_json: string;
+    specs_json: string;
+    label_sv: string;
+    label_en: string;
+  }[];
+
+  const update = database.prepare(`
+    UPDATE products SET
+      description_sv = ?, description_en = ?,
+      detail_intro_sv = ?, detail_intro_en = ?,
+      detail_bullets_json = ?, specs_json = ?,
+      label_sv = ?, label_en = ?
+    WHERE id = ?
+  `);
+
+  for (const row of products) {
+    const next = {
+      description_sv: sanitizePublicCopy(row.description_sv),
+      description_en: sanitizePublicCopy(row.description_en),
+      detail_intro_sv: sanitizePublicCopy(row.detail_intro_sv),
+      detail_intro_en: sanitizePublicCopy(row.detail_intro_en),
+      detail_bullets_json: sanitizePublicCopy(row.detail_bullets_json),
+      specs_json: sanitizePublicCopy(row.specs_json),
+      label_sv: sanitizePublicCopy(row.label_sv),
+      label_en: sanitizePublicCopy(row.label_en),
+    };
+    if (
+      next.description_sv === row.description_sv &&
+      next.description_en === row.description_en &&
+      next.detail_intro_sv === row.detail_intro_sv &&
+      next.detail_intro_en === row.detail_intro_en &&
+      next.detail_bullets_json === row.detail_bullets_json &&
+      next.specs_json === row.specs_json &&
+      next.label_sv === row.label_sv &&
+      next.label_en === row.label_en
+    ) {
+      continue;
+    }
+    update.run(
+      next.description_sv,
+      next.description_en,
+      next.detail_intro_sv,
+      next.detail_intro_en,
+      next.detail_bullets_json,
+      next.specs_json,
+      next.label_sv,
+      next.label_en,
+      row.id,
+    );
+  }
+}
+
+function migrateLegacyOpeningHours(database: SqliteDb) {
+  const row = database
+    .prepare("SELECT value FROM site_settings WHERE key = ?")
+    .get("contact_info") as { value: string } | undefined;
+  if (!row?.value?.trim()) return;
+  try {
+    const parsed = JSON.parse(row.value) as { hoursSv?: string; hoursEn?: string };
+    const oldSv = "Mån–fre: 10:00–18:00\nLör: 11:00–15:00\nSön: stängt";
+    const oldEn = "Mon–Fri: 10:00–18:00\nSat: 11:00–15:00\nSun: closed";
+    let changed = false;
+    if ((parsed.hoursSv || "").trim() === oldSv) {
+      parsed.hoursSv = "Mån–fre: 09:00–18:00\nLör: 10:00–15:00\nSön: stängt";
+      changed = true;
+    }
+    if ((parsed.hoursEn || "").trim() === oldEn) {
+      parsed.hoursEn = "Mon–Fri: 09:00–18:00\nSat: 10:00–15:00\nSun: closed";
+      changed = true;
+    }
+    if (!changed) return;
+    database
+      .prepare(
+        `UPDATE site_settings SET value = ?, updated_at = datetime('now') WHERE key = ?`,
+      )
+      .run(JSON.stringify(parsed), "contact_info");
+  } catch {
+    // keep stored value if it is not JSON
+  }
 }
 
 function seedIfEmpty(database: SqliteDb) {
@@ -198,6 +424,19 @@ export type DbCategory = {
   name_en: string;
   priority: number;
   created_at: string;
+  description_sv: string;
+  description_en: string;
+  extra_sv: string;
+  extra_en: string;
+  h1_sv: string;
+  h1_en: string;
+  meta_title_sv: string;
+  meta_title_en: string;
+  meta_description_sv: string;
+  meta_description_en: string;
+  meta_keywords_sv: string;
+  meta_keywords_en: string;
+  og_image: string;
 };
 
 export type DbSubcategory = {
@@ -238,6 +477,16 @@ export type DbProduct = {
   featured: number;
   published: number;
   priority: number;
+  availability: string;
+  meta_title_sv: string;
+  meta_title_en: string;
+  meta_description_sv: string;
+  meta_description_en: string;
+  meta_keywords_sv: string;
+  meta_keywords_en: string;
+  og_image: string;
+  h1_sv: string;
+  h1_en: string;
   created_at: string;
   updated_at: string;
   category_slug?: string;
@@ -256,6 +505,13 @@ export type DbInquiry = {
   source: string;
   message: string;
   status: string;
+  utm_source: string;
+  utm_medium: string;
+  utm_campaign: string;
+  utm_term: string;
+  utm_content: string;
+  gclid: string;
+  page_url: string;
   created_at: string;
   updated_at: string;
 };

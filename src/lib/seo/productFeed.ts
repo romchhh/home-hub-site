@@ -8,10 +8,10 @@ import {
   MERCHANT_MIN_TRANSIT_DAYS,
   MERCHANT_SHIPPING_COUNTRY,
   MERCHANT_SHIPPING_SERVICE,
-  merchantAvailabilityDate,
   merchantShippingPriceSek,
 } from "@/lib/seo/merchantFeed";
-import { absoluteUrl, getSiteUrl, siteName } from "@/lib/site";
+import { merchantAvailability, normalizeAvailability } from "@/lib/availability";
+import { absoluteUrl, getSiteUrl, schemaBrandName, siteName } from "@/lib/site";
 import type { Locale } from "@/lib/i18n";
 
 function escapeXml(value: string): string {
@@ -64,7 +64,7 @@ export function buildGoogleProductFeedXml(locale: Locale = "sv"): string {
         .slice(0, 5000);
 
       const shippingPrice = merchantShippingPriceSek().toFixed(2);
-      const availabilityDate = merchantAvailabilityDate();
+      const availability = merchantAvailability(normalizeAvailability(model.availability));
 
       return `    <item>
       <g:id>${escapeXml(model.slug)}</g:id>
@@ -72,10 +72,9 @@ export function buildGoogleProductFeedXml(locale: Locale = "sv"): string {
       <g:description>${escapeXml(description)}</g:description>
       <g:link>${escapeXml(link)}</g:link>
       <g:image_link>${escapeXml(image)}</g:image_link>
-${additional ? `${additional}\n` : ""}      <g:availability>preorder</g:availability>
-      <g:availability_date>${availabilityDate}</g:availability_date>
+${additional ? `${additional}\n` : ""}      <g:availability>${availability}</g:availability>
       <g:price>${model.priceSek.toFixed(2)} SEK</g:price>
-      <g:brand>${escapeXml(siteName)}</g:brand>
+      <g:brand>${escapeXml(schemaBrandName)}</g:brand>
       <g:condition>new</g:condition>
       <g:product_type>${escapeXml(productType(model.category, locale))}</g:product_type>
       <g:google_product_category>${

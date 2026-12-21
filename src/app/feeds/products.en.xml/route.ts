@@ -1,7 +1,6 @@
 import { buildGoogleProductFeedXml } from "@/lib/seo/productFeed";
 
-export const dynamic = "force-static";
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export function GET() {
   const xml = buildGoogleProductFeedXml("en");

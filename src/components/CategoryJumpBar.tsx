@@ -44,9 +44,10 @@ export function CategoryJumpBar({
   const lastYRef = useRef(0);
   const hideTimerRef = useRef<number | null>(null);
 
+  const barVisible = pinned || visible;
+
   useEffect(() => {
     pinnedRef.current = pinned;
-    if (pinned) setVisible(true);
   }, [pinned]);
 
   useEffect(() => {
@@ -117,7 +118,7 @@ export function CategoryJumpBar({
   }, [gateRef]);
 
   useEffect(() => {
-    if (!visible || !activeSlug) return;
+    if (!barVisible || !activeSlug) return;
     const btn = btnRefs.current[activeSlug];
     const track = trackRef.current;
     if (!btn || !track) return;
@@ -136,17 +137,17 @@ export function CategoryJumpBar({
         behavior: "smooth",
       });
     }
-  }, [activeSlug, visible]);
+  }, [activeSlug, barVisible]);
 
   if (sections.length < 2) return null;
 
   return (
     <div
-      className={`category-jump${visible ? " category-jump--visible" : ""}`}
-      aria-hidden={!visible}
+      className={`category-jump${barVisible ? " category-jump--visible" : ""}`}
+      aria-hidden={!barVisible}
     >
       <div className="category-jump-shell page-gutter-x">
-        <nav className="category-jump-panel" aria-label={ariaLabel} inert={!visible}>
+        <nav className="category-jump-panel" aria-label={ariaLabel} inert={!barVisible}>
           <div ref={trackRef} className="category-jump-track">
             {sections.map((section) => {
               const active = activeSlug === section.slug;
@@ -159,7 +160,7 @@ export function CategoryJumpBar({
                   type="button"
                   className={`category-jump-chip${active ? " category-jump-chip--active" : ""}`}
                   aria-current={active ? "true" : undefined}
-                  tabIndex={visible ? 0 : -1}
+                  tabIndex={barVisible ? 0 : -1}
                   onClick={() => onJump(section.slug)}
                 >
                   {section.name}

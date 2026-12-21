@@ -74,7 +74,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   if (isLocale(segment)) {
-    return NextResponse.next();
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-hh-locale", segment);
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   const url = request.nextUrl.clone();

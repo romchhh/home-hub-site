@@ -14,7 +14,13 @@ import {
  * Loads only after analytics cookies are accepted.
  * Consent Mode is updated to granted at load (user already opted in).
  */
-export function GoogleTagManager() {
+export function GoogleTagManager({
+  gtmId = GTM_ID,
+  adsId = AW_ID,
+}: {
+  gtmId?: string;
+  adsId?: string;
+}) {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -27,6 +33,9 @@ export function GoogleTagManager() {
   }, []);
 
   if (!enabled) return null;
+  const resolvedGtm = gtmId.trim();
+  const resolvedAds = adsId.trim();
+  if (!resolvedGtm && !resolvedAds) return null;
 
   return (
     <>
@@ -44,25 +53,31 @@ export function GoogleTagManager() {
           });
         `}
       </Script>
-      <Script
-        id="google-gtm-src"
-        strategy="afterInteractive"
-        src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
-      />
-      <Script
-        id="google-gtag"
-        strategy="afterInteractive"
-        src={`https://www.googletagmanager.com/gtag/js?id=${AW_ID}`}
-      />
-      <Script id="google-gtag-init" strategy="afterInteractive">
-        {`
+      {resolvedGtm ? (
+        <Script
+          id="google-gtm-src"
+          strategy="afterInteractive"
+          src={`https://www.googletagmanager.com/gtm.js?id=${resolvedGtm}`}
+        />
+      ) : null}
+      {resolvedAds ? (
+        <Script
+          id="google-gtag"
+          strategy="afterInteractive"
+          src={`https://www.googletagmanager.com/gtag/js?id=${resolvedAds}`}
+        />
+      ) : null}
+      {resolvedAds ? (
+        <Script id="google-gtag-init" strategy="afterInteractive">
+          {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           window.gtag = gtag;
           gtag('js', new Date());
-          gtag('config', '${AW_ID}', { allow_enhanced_conversions: true });
+          gtag('config', '${resolvedAds}', { allow_enhanced_conversions: true });
         `}
-      </Script>
+        </Script>
+      ) : null}
     </>
   );
 }
