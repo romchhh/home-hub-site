@@ -9,6 +9,7 @@ import {
   getRelatedModels,
 } from "@/lib/catalog";
 import { formatPublishedPrice } from "@/lib/formatPrice";
+import { getCheckoutSettings } from "@/lib/getCheckoutSettings";
 import { getPublishedProductReviews } from "@/lib/productReviews";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/jsonLd";
@@ -68,6 +69,7 @@ export default async function DoorPage({
   const all = getModels(locale);
   const related = getRelatedModels(model, all, 4);
   const reviews = getPublishedProductReviews(slug, locale);
+  const checkout = getCheckoutSettings();
 
   return (
     <>
@@ -89,6 +91,7 @@ export default async function DoorPage({
           related={related}
           catalogModels={all}
           reviews={reviews}
+          cartEnabled={checkout.cartEnabled}
         />
       </section>
       <ContactSection dict={dict} />

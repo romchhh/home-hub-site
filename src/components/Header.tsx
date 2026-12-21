@@ -8,6 +8,7 @@ import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 import type { Dictionary } from "@/dictionaries";
 import type { Locale } from "@/lib/i18n";
 import { localePath } from "@/lib/i18n";
+import { CartNavButton } from "./CartNavButton";
 import { LanguageMenu } from "./LanguageMenu";
 import { Logo } from "./Logo";
 import { Pill } from "./Pill";
@@ -96,6 +97,7 @@ export function Header({ locale, dict }: HeaderProps) {
             {n.contactCta}
           </Pill>
           <SavedItemsNavButton locale={locale} dict={dict} />
+          <CartNavButton dict={dict} />
           <LanguageMenu locale={locale} label={n.language} />
           <button
             id="menu"

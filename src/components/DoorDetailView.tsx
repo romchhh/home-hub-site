@@ -11,10 +11,10 @@ import { localePath, type Locale } from "@/lib/i18n";
 import { pickGalleryAlt } from "@/lib/imageAlt";
 import { mediaUrl } from "@/lib/mediaUrl";
 import type { ProductReview } from "@/lib/productReviewTypes";
-import { merchantAvailabilityLabel } from "@/lib/seo/merchantFeed";
 import { DoorRequestPill } from "./DoorRequestPill";
 import { PhotoGalleryModal } from "./PhotoGalleryModal";
 import { ProductCard } from "./ProductCard";
+import { ProductPurchaseActions } from "./ProductPurchaseActions";
 import { SaveModelToggle } from "./SaveModelToggle";
 import { SavedItemsSection } from "./SavedItemsSection";
 
@@ -27,6 +27,7 @@ export function DoorDetailView({
   related,
   catalogModels,
   reviews = [],
+  cartEnabled = true,
 }: {
   locale: Locale;
   dict: Dictionary;
@@ -34,6 +35,7 @@ export function DoorDetailView({
   related: DoorModel[];
   catalogModels: DoorModel[];
   reviews?: ProductReview[];
+  cartEnabled?: boolean;
 }) {
   const c = dict.catalog;
   const d = dict.doorPage;
@@ -170,12 +172,9 @@ export function DoorDetailView({
             {model.subcategory?.name || model.label}
           </span>
           <h1 className="door-hero-title">{model.name}</h1>
-          {priceLabel ? <p className="door-hero-price">{priceLabel}</p> : null}
-          {priceLabel ? (
-            <p className="door-hero-availability text-body-sm text-muted">
-              {merchantAvailabilityLabel(locale)}
-            </p>
-          ) : null}
+          {priceLabel ? <p className="door-hero-price">{priceLabel}</p> : (
+            <p className="door-hero-price">{d.priceOnRequest}</p>
+          )}
           <p className="door-hero-lead text-body-sm text-muted">{model.description}</p>
           {showPaintNote ? (
             <p className="door-paint-note text-body-sm text-muted">{d.paintColorNote}</p>
@@ -190,11 +189,19 @@ export function DoorDetailView({
           />
 
           <div className="door-hero-actions">
-            <DoorRequestPill
-              label={contactCta}
-              modelName={model.name}
-              className="door-cta door-cta--primary"
+            <ProductPurchaseActions
+              locale={locale}
+              dict={dict}
+              model={model}
+              cartEnabled={cartEnabled}
             />
+            {model.priceSek > 0 && cartEnabled && model.purchasable !== false ? (
+              <DoorRequestPill
+                label={contactCta}
+                modelName={model.name}
+                className="door-cta door-cta--secondary"
+              />
+            ) : null}
           </div>
         </div>
       </div>
@@ -366,17 +373,28 @@ export function DoorDetailView({
         closeLabel={dict.nav.close}
       />
 
-      <div className="door-mobile-order-bar" aria-label={contactCta}>
+      <div
+        className="door-mobile-order-bar"
+        aria-label={
+          cartEnabled && model.purchasable !== false && model.priceSek > 0
+            ? dict.doorPage.addToCart
+            : dict.doorPage.inquireCta
+        }
+      >
         <p className="door-mobile-order-bar__meta">
           <span className="door-mobile-order-bar__name">{model.name}</span>
           {priceLabel ? (
             <span className="door-mobile-order-bar__price">{priceLabel}</span>
-          ) : null}
+          ) : (
+            <span className="door-mobile-order-bar__price">{d.priceOnRequest}</span>
+          )}
         </p>
-        <DoorRequestPill
-          label={contactCta}
-          modelName={model.name}
-          className="door-cta door-cta--primary door-cta--sticky"
+        <ProductPurchaseActions
+          locale={locale}
+          dict={dict}
+          model={model}
+          cartEnabled={cartEnabled}
+          sticky
         />
       </div>
     </div>

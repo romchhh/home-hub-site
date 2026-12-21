@@ -37,16 +37,19 @@ export function CategoryJumpBar({
   pinned,
   onJump,
 }: JumpBarProps) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(pinned);
   const trackRef = useRef<HTMLDivElement>(null);
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const pinnedRef = useRef(pinned);
   const lastYRef = useRef(0);
   const hideTimerRef = useRef<number | null>(null);
 
+  if (pinned && !visible) {
+    setVisible(true);
+  }
+
   useEffect(() => {
     pinnedRef.current = pinned;
-    if (pinned) setVisible(true);
   }, [pinned]);
 
   useEffect(() => {

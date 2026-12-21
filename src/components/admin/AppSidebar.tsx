@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "@/lib/admin/SidebarContext";
@@ -12,6 +12,7 @@ import {
   ImageIcon,
   InboxIcon,
   ListIcon,
+  OrdersIcon,
   SettingsIcon,
   TableIcon,
 } from "@/components/admin/icons";
@@ -37,6 +38,7 @@ const navItems: NavItem[] = [
   },
   { name: "Categories", icon: <ListIcon />, path: "/admin/categories" },
   { name: "Inquiries", icon: <InboxIcon />, path: "/admin/inquiries" },
+  { name: "Orders", icon: <OrdersIcon />, path: "/admin/orders" },
   { name: "Media", icon: <ImageIcon />, path: "/admin/media" },
   { name: "Settings", icon: <SettingsIcon />, path: "/admin/settings" },
 ];
@@ -46,15 +48,17 @@ export default function AppSidebar() {
   const pathname = usePathname();
   const [manualSubmenu, setManualSubmenu] = useState<SubmenuKey | null>(null);
   const [manualClosed, setManualClosed] = useState(false);
+  const [menuPath, setMenuPath] = useState(pathname);
   const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>(
     {},
   );
   const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  useEffect(() => {
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setManualSubmenu(null);
     setManualClosed(false);
-  }, [pathname]);
+  }
 
   const isActive = useCallback(
     (path: string) => {

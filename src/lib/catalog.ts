@@ -70,6 +70,7 @@ function mapDbProduct(
     subcategory_name_sv?: string | null;
     subcategory_name_en?: string | null;
     price_sek: number;
+    purchasable?: number | null;
     label_sv: string;
     label_en: string;
     material_sv: string;
@@ -124,6 +125,7 @@ function mapDbProduct(
     category,
     subcategory,
     priceSek: p.price_sek,
+    purchasable: p.purchasable !== 0,
     label: en ? p.label_en : p.label_sv,
     material: en ? p.material_en : p.material_sv,
     finish: en ? p.finish_en : p.finish_sv,

@@ -55,6 +55,9 @@ export default function AdminDashboardPage() {
             </span>
           ) : null}
         </Link>
+        <Link href="/admin/orders" className="admin-btn admin-btn-secondary">
+          Orders
+        </Link>
         <Link href="/admin/media" className="admin-btn admin-btn-secondary">
           Media
         </Link>

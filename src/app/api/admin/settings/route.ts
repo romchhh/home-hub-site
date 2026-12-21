@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/adminAuth";
 import {
+  getCheckoutSettingsStored,
   getContactInfoStored,
   getInquiryToEmailsSetting,
   getOfferCampaignStored,
+  setCheckoutSettingsStored,
   setContactInfoStored,
   setInquiryToEmailsSetting,
   setOfferCampaignStored,
 } from "@/lib/admin/queries";
+import {
+  mergeCheckoutSettings,
+  type CheckoutSettingsStored,
+} from "@/lib/checkoutSettings";
 import {
   mergeContactInfoStored,
   type ContactInfoStored,
@@ -25,6 +31,7 @@ export async function GET(request: NextRequest) {
     inquiry_to_emails: getInquiryToEmailsSetting(),
     contact: getContactInfoStored(),
     offer_campaign: getOfferCampaignStored(),
+    checkout_settings: getCheckoutSettingsStored(),
   });
 }
 
@@ -37,6 +44,7 @@ export async function PATCH(request: NextRequest) {
       inquiry_to_emails?: string;
       contact?: ContactInfoStored;
       offer_campaign?: OfferCampaignStored;
+      checkout_settings?: CheckoutSettingsStored;
     } = {};
 
     if (body.inquiry_to_emails !== undefined) {
@@ -103,10 +111,25 @@ export async function PATCH(request: NextRequest) {
       response.offer_campaign = offer;
     }
 
+    if (body.checkout_settings !== undefined) {
+      if (!body.checkout_settings || typeof body.checkout_settings !== "object") {
+        return NextResponse.json(
+          { error: "Invalid checkout settings" },
+          { status: 400 },
+        );
+      }
+      const checkout = mergeCheckoutSettings(
+        body.checkout_settings as Partial<CheckoutSettingsStored>,
+      );
+      setCheckoutSettingsStored(checkout);
+      response.checkout_settings = checkout;
+    }
+
     if (
       response.inquiry_to_emails === undefined &&
       response.contact === undefined &&
-      response.offer_campaign === undefined
+      response.offer_campaign === undefined &&
+      response.checkout_settings === undefined
     ) {
       return NextResponse.json(
         { error: "Nothing to update" },
@@ -119,6 +142,7 @@ export async function PATCH(request: NextRequest) {
         response.inquiry_to_emails ?? getInquiryToEmailsSetting(),
       contact: response.contact ?? getContactInfoStored(),
       offer_campaign: response.offer_campaign ?? getOfferCampaignStored(),
+      checkout_settings: response.checkout_settings ?? getCheckoutSettingsStored(),
     });
   } catch (e) {
     return NextResponse.json(

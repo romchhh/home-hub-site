@@ -3,13 +3,24 @@ import {
   type ContactInfoStored,
 } from "@/lib/contactInfo";
 import {
+  mergeCheckoutSettings,
+  type CheckoutSettingsStored,
+} from "@/lib/checkoutSettings";
+import {
   getDb,
   type DbCategory,
   type DbInquiry,
+  type DbOrder,
   type DbProduct,
   type DbProductReview,
   type DbSubcategory,
 } from "@/lib/db";
+import {
+  isOrderStatus,
+  type OrderItem,
+  type OrderStatus,
+  type StoredOrder,
+} from "@/lib/orderTypes";
 import {
   mergeOfferCampaignStored,
   type OfferCampaignStored,
@@ -237,6 +248,7 @@ export type ProductInput = {
   price_sek: number;
   featured: number;
   published: number;
+  purchasable: number;
   priority: number;
 };
 
@@ -253,14 +265,14 @@ export function createProduct(data: ProductInput) {
         finish_sv, finish_en, hardware_sv, hardware_en,
         colors_json, description_sv, description_en,
         detail_intro_sv, detail_intro_en, detail_bullets_json, specs_json,
-        price_sek, featured, published, priority
+        price_sek, featured, published, purchasable, priority
       ) VALUES (
         @slug, @name, @category_id, @subcategory_id, @image, @gallery_json,
         @label_sv, @label_en, @material_sv, @material_en,
         @finish_sv, @finish_en, @hardware_sv, @hardware_en,
         @colors_json, @description_sv, @description_en,
         @detail_intro_sv, @detail_intro_en, @detail_bullets_json, @specs_json,
-        @price_sek, @featured, @published, @priority
+        @price_sek, @featured, @published, @purchasable, @priority
       )`,
     )
     .run(payload);
@@ -286,7 +298,7 @@ export function updateProduct(id: number, data: ProductInput) {
         description_en = @description_en, detail_intro_sv = @detail_intro_sv,
         detail_intro_en = @detail_intro_en, detail_bullets_json = @detail_bullets_json,
         specs_json = @specs_json, price_sek = @price_sek, featured = @featured,
-        published = @published, priority = @priority,
+        published = @published, purchasable = @purchasable, priority = @priority,
         updated_at = datetime('now')
       WHERE id = @id`,
     )
@@ -295,20 +307,21 @@ export function updateProduct(id: number, data: ProductInput) {
 
 export function patchProductFlags(
   id: number,
-  patch: { published?: number; featured?: number; priority?: number },
+  patch: { published?: number; featured?: number; purchasable?: number; priority?: number },
 ) {
   const current = getProduct(id);
   if (!current) return false;
   getDb()
     .prepare(
       `UPDATE products SET
-        published = ?, featured = ?, priority = ?,
+        published = ?, featured = ?, purchasable = ?, priority = ?,
         updated_at = datetime('now')
       WHERE id = ?`,
     )
     .run(
       patch.published ?? current.published,
       patch.featured ?? current.featured,
+      patch.purchasable ?? current.purchasable ?? 1,
       patch.priority ?? current.priority,
       id,
     );
@@ -369,6 +382,7 @@ export function deleteInquiry(id: number) {
 export const SETTING_INQUIRY_TO_EMAILS = "inquiry_to_emails";
 export const SETTING_CONTACT_INFO = "contact_info";
 export const SETTING_OFFER_CAMPAIGN = "offer_campaign";
+export const SETTING_CHECKOUT = "checkout_settings";
 
 function getSetting(key: string): string {
   const row = getDb()
@@ -435,6 +449,136 @@ export function getOfferCampaignStored(): OfferCampaignStored {
 export function setOfferCampaignStored(stored: OfferCampaignStored) {
   const normalized = mergeOfferCampaignStored(stored);
   setSetting(SETTING_OFFER_CAMPAIGN, JSON.stringify(normalized));
+}
+
+export function getCheckoutSettingsStored(): CheckoutSettingsStored {
+  const raw = getSetting(SETTING_CHECKOUT);
+  if (!raw.trim()) return mergeCheckoutSettings();
+  try {
+    const parsed = JSON.parse(raw) as Partial<CheckoutSettingsStored>;
+    return mergeCheckoutSettings(parsed);
+  } catch {
+    return mergeCheckoutSettings();
+  }
+}
+
+export function setCheckoutSettingsStored(stored: CheckoutSettingsStored) {
+  const normalized = mergeCheckoutSettings(stored);
+  setSetting(SETTING_CHECKOUT, JSON.stringify(normalized));
+}
+
+function parseOrderItems(raw: string): OrderItem[] {
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as OrderItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function mapDbOrder(row: DbOrder): StoredOrder {
+  return {
+    id: row.id,
+    orderNumber: row.order_number,
+    status: isOrderStatus(row.status) ? row.status : "new",
+    locale: row.locale,
+    customer: {
+      name: row.customer_name,
+      email: row.email,
+      phone: row.phone,
+      street: row.street,
+      postalCode: row.postal_code,
+      city: row.city,
+      companyName: row.company_name,
+      orgNr: row.org_nr,
+      note: row.note,
+    },
+    paymentMethod: "invoice",
+    deliveryMethod: row.delivery_method === "delivery" ? "delivery" : "pickup",
+    deliveryLabel: row.delivery_label,
+    deliveryPriceSek: row.delivery_price_sek,
+    deliveryPriceConfirmed: row.delivery_price_confirmed !== 0,
+    subtotalSek: row.subtotal_sek,
+    vatSek: row.vat_sek,
+    totalSek: row.total_sek,
+    items: parseOrderItems(row.items_json),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function listOrders(): StoredOrder[] {
+  const rows = getDb()
+    .prepare("SELECT * FROM orders ORDER BY created_at DESC, id DESC")
+    .all() as DbOrder[];
+  return rows.map(mapDbOrder);
+}
+
+export function getOrder(id: number): StoredOrder | undefined {
+  const row = getDb().prepare("SELECT * FROM orders WHERE id = ?").get(id) as
+    | DbOrder
+    | undefined;
+  return row ? mapDbOrder(row) : undefined;
+}
+
+export function getOrderByNumber(orderNumber: string): StoredOrder | undefined {
+  const row = getDb()
+    .prepare("SELECT * FROM orders WHERE order_number = ?")
+    .get(orderNumber) as DbOrder | undefined;
+  return row ? mapDbOrder(row) : undefined;
+}
+
+export function createOrderRecord(
+  order: Omit<StoredOrder, "id" | "createdAt" | "updatedAt">,
+): StoredOrder {
+  const result = getDb()
+    .prepare(
+      `INSERT INTO orders (
+        order_number, status, locale, customer_name, email, phone,
+        street, postal_code, city, company_name, org_nr, note,
+        payment_method, delivery_method, delivery_label,
+        delivery_price_sek, delivery_price_confirmed,
+        subtotal_sek, vat_sek, total_sek, items_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      order.orderNumber,
+      order.status,
+      order.locale,
+      order.customer.name,
+      order.customer.email,
+      order.customer.phone,
+      order.customer.street,
+      order.customer.postalCode,
+      order.customer.city,
+      order.customer.companyName,
+      order.customer.orgNr,
+      order.customer.note,
+      order.paymentMethod,
+      order.deliveryMethod,
+      order.deliveryLabel,
+      order.deliveryPriceSek,
+      order.deliveryPriceConfirmed ? 1 : 0,
+      order.subtotalSek,
+      order.vatSek,
+      order.totalSek,
+      JSON.stringify(order.items),
+    );
+  const created = getOrder(Number(result.lastInsertRowid));
+  if (!created) throw new Error("Failed to load created order");
+  return created;
+}
+
+export function updateOrderStatus(
+  id: number,
+  status: OrderStatus,
+): StoredOrder | undefined {
+  getDb()
+    .prepare(
+      `UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ?`,
+    )
+    .run(status, id);
+  return getOrder(id);
 }
 
 export type ProductReviewInput = {

@@ -1,14 +1,10 @@
 import { getModels } from "@/lib/catalog";
 import { isPricePublished } from "@/lib/formatPrice";
+import { getCheckoutSettings } from "@/lib/getCheckoutSettings";
 import { absoluteMediaUrl } from "@/lib/seo/absoluteMedia";
 import {
-  MERCHANT_MAX_HANDLING_DAYS,
-  MERCHANT_MAX_TRANSIT_DAYS,
-  MERCHANT_MIN_HANDLING_DAYS,
-  MERCHANT_MIN_TRANSIT_DAYS,
   MERCHANT_SHIPPING_COUNTRY,
   MERCHANT_SHIPPING_SERVICE,
-  merchantAvailabilityDate,
   merchantShippingPriceSek,
 } from "@/lib/seo/merchantFeed";
 import { absoluteUrl, getSiteUrl, siteName } from "@/lib/site";
@@ -35,6 +31,15 @@ function productType(category: string, locale: Locale): string {
   return locale === "sv" ? entry.sv : entry.en;
 }
 
+function isFeedProduct(model: { priceSek: number; purchasable?: boolean }): boolean {
+  const cartEnabled = getCheckoutSettings().cartEnabled;
+  return (
+    isPricePublished(model.priceSek) &&
+    model.purchasable !== false &&
+    cartEnabled
+  );
+}
+
 /** Google Merchant / shopping-style RSS product feed (Swedish catalogue). */
 export function buildGoogleProductFeedXml(locale: Locale = "sv"): string {
   const models = getModels(locale);
@@ -46,7 +51,7 @@ export function buildGoogleProductFeedXml(locale: Locale = "sv"): string {
       : `${siteName} — product catalogue`;
 
   const items = models
-    .filter((model) => isPricePublished(model.priceSek))
+    .filter((model) => isFeedProduct(model))
     .map((model) => {
       const link = absoluteUrl(locale, `/catalog/${model.slug}`);
       const image = absoluteMediaUrl(model.image);
@@ -64,7 +69,6 @@ export function buildGoogleProductFeedXml(locale: Locale = "sv"): string {
         .slice(0, 5000);
 
       const shippingPrice = merchantShippingPriceSek().toFixed(2);
-      const availabilityDate = merchantAvailabilityDate();
 
       return `    <item>
       <g:id>${escapeXml(model.slug)}</g:id>
@@ -72,8 +76,7 @@ export function buildGoogleProductFeedXml(locale: Locale = "sv"): string {
       <g:description>${escapeXml(description)}</g:description>
       <g:link>${escapeXml(link)}</g:link>
       <g:image_link>${escapeXml(image)}</g:image_link>
-${additional ? `${additional}\n` : ""}      <g:availability>preorder</g:availability>
-      <g:availability_date>${availabilityDate}</g:availability_date>
+${additional ? `${additional}\n` : ""}      <g:availability>in_stock</g:availability>
       <g:price>${model.priceSek.toFixed(2)} SEK</g:price>
       <g:brand>${escapeXml(siteName)}</g:brand>
       <g:condition>new</g:condition>
@@ -82,16 +85,10 @@ ${additional ? `${additional}\n` : ""}      <g:availability>preorder</g:availabi
         model.category === "flooring" ? "632" : "464"
       }</g:google_product_category>
       <g:identifier_exists>false</g:identifier_exists>
-      <g:min_handling_time>${MERCHANT_MIN_HANDLING_DAYS}</g:min_handling_time>
-      <g:max_handling_time>${MERCHANT_MAX_HANDLING_DAYS}</g:max_handling_time>
       <g:shipping>
         <g:country>${MERCHANT_SHIPPING_COUNTRY}</g:country>
         <g:service>${MERCHANT_SHIPPING_SERVICE}</g:service>
         <g:price>${shippingPrice} SEK</g:price>
-        <g:min_handling_time>${MERCHANT_MIN_HANDLING_DAYS}</g:min_handling_time>
-        <g:max_handling_time>${MERCHANT_MAX_HANDLING_DAYS}</g:max_handling_time>
-        <g:min_transit_time>${MERCHANT_MIN_TRANSIT_DAYS}</g:min_transit_time>
-        <g:max_transit_time>${MERCHANT_MAX_TRANSIT_DAYS}</g:max_transit_time>
       </g:shipping>
       <g:custom_label_0>${escapeXml(model.category)}</g:custom_label_0>
       <g:custom_label_1>${escapeXml(model.label)}</g:custom_label_1>
@@ -106,8 +103,8 @@ ${additional ? `${additional}\n` : ""}      <g:availability>preorder</g:availabi
     <link>${escapeXml(base)}</link>
     <description>${escapeXml(
       locale === "sv"
-        ? "Produktfeed för Home Hub showroom — dörrar och golv. Måttanpassning på förfrågan."
-        : "Product feed for Home Hub showroom — doors and flooring. Made-to-measure on request.",
+        ? "Produktfeed för Home Hub showroom — dörrar och golv. Priser i SEK inklusive moms."
+        : "Product feed for Home Hub showroom — doors and flooring. Prices in SEK including VAT.",
     )}</description>
     <lastBuildDate>${now}</lastBuildDate>
 ${items}
@@ -133,6 +130,7 @@ export function buildProductFeedJson(locale: Locale = "sv") {
       finish: model.finish,
       hardware: model.hardware,
       ...(isPricePublished(model.priceSek) ? { priceSek: model.priceSek } : {}),
+      purchasable: model.purchasable !== false && isPricePublished(model.priceSek),
       url: absoluteUrl(locale, `/catalog/${model.slug}`),
       urlEn: absoluteUrl("en", `/catalog/${model.slug}`),
       urlSv: absoluteUrl("sv", `/catalog/${model.slug}`),

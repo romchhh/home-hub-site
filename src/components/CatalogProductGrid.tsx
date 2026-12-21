@@ -216,7 +216,6 @@ export function CatalogProductGrid({
 
   useEffect(() => {
     if (!showSticky) {
-      setActiveSlug(null);
       return;
     }
 
@@ -228,9 +227,6 @@ export function CatalogProductGrid({
 
     // Category-switch mode has no section anchors — keep filter chip as active
     if (nodes.length === 0) {
-      if (categoryBrowseMode && !subcategoryBrowseMode) {
-        setActiveSlug(appliedFilters.category);
-      }
       return;
     }
 
@@ -256,7 +252,6 @@ export function CatalogProductGrid({
     );
 
     for (const node of nodes) observer.observe(node);
-    setActiveSlug((prev) => prev ?? jumpTargets[0]?.id ?? null);
     return () => observer.disconnect();
   }, [
     showSticky,
@@ -454,7 +449,13 @@ export function CatalogProductGrid({
       {showSticky ? (
         <CategoryJumpBar
           sections={jumpTargets.map((t) => ({ slug: t.id, name: t.name }))}
-          activeSlug={activeSlug}
+          activeSlug={
+            !showSticky
+              ? null
+              : categoryBrowseMode && !subcategoryBrowseMode
+                ? appliedFilters.category
+                : (activeSlug ?? jumpTargets[0]?.id ?? null)
+          }
           ariaLabel={
             subcategoryBrowseMode ? c.filterSubcategoryLabel : c.filterCategoryLabel
           }

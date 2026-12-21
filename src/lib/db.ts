@@ -117,11 +117,40 @@ function migrate(database: SqliteDb) {
       UNIQUE(category_id, slug)
     );
 
+    CREATE TABLE IF NOT EXISTS orders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_number TEXT NOT NULL UNIQUE,
+      status TEXT NOT NULL DEFAULT 'new',
+      locale TEXT NOT NULL DEFAULT 'sv',
+      customer_name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT NOT NULL DEFAULT '',
+      street TEXT NOT NULL DEFAULT '',
+      postal_code TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL DEFAULT '',
+      company_name TEXT NOT NULL DEFAULT '',
+      org_nr TEXT NOT NULL DEFAULT '',
+      note TEXT NOT NULL DEFAULT '',
+      payment_method TEXT NOT NULL DEFAULT 'invoice',
+      delivery_method TEXT NOT NULL DEFAULT 'pickup',
+      delivery_label TEXT NOT NULL DEFAULT '',
+      delivery_price_sek INTEGER,
+      delivery_price_confirmed INTEGER NOT NULL DEFAULT 1,
+      subtotal_sek INTEGER NOT NULL DEFAULT 0,
+      vat_sek INTEGER NOT NULL DEFAULT 0,
+      total_sek INTEGER NOT NULL DEFAULT 0,
+      items_json TEXT NOT NULL DEFAULT '[]',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id);
     CREATE INDEX IF NOT EXISTS idx_products_slug ON products(slug);
     CREATE INDEX IF NOT EXISTS idx_inquiries_status ON inquiries(status);
     CREATE INDEX IF NOT EXISTS idx_product_reviews_product ON product_reviews(product_id);
     CREATE INDEX IF NOT EXISTS idx_subcategories_category ON subcategories(category_id);
+    CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+    CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at);
   `);
 
   ensureColumn(database, "inquiries", "source", "TEXT NOT NULL DEFAULT ''");
@@ -131,6 +160,7 @@ function migrate(database: SqliteDb) {
     "subcategory_id",
     "INTEGER REFERENCES subcategories(id) ON DELETE SET NULL",
   );
+  ensureColumn(database, "products", "purchasable", "INTEGER NOT NULL DEFAULT 1");
 }
 
 function ensureColumn(
@@ -237,6 +267,7 @@ export type DbProduct = {
   price_sek: number;
   featured: number;
   published: number;
+  purchasable: number;
   priority: number;
   created_at: string;
   updated_at: string;
@@ -270,6 +301,33 @@ export type DbProductReview = {
   body_sv: string;
   body_en: string;
   published: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type DbOrder = {
+  id: number;
+  order_number: string;
+  status: string;
+  locale: string;
+  customer_name: string;
+  email: string;
+  phone: string;
+  street: string;
+  postal_code: string;
+  city: string;
+  company_name: string;
+  org_nr: string;
+  note: string;
+  payment_method: string;
+  delivery_method: string;
+  delivery_label: string;
+  delivery_price_sek: number | null;
+  delivery_price_confirmed: number;
+  subtotal_sek: number;
+  vat_sek: number;
+  total_sek: number;
+  items_json: string;
   created_at: string;
   updated_at: string;
 };

@@ -51,6 +51,8 @@ export function parseProductBody(body: Record<string, unknown>): ProductInput {
     price_sek: Number(body.price_sek) || 0,
     featured: body.featured ? 1 : 0,
     published: body.published === false || body.published === 0 ? 0 : 1,
+    purchasable:
+      body.purchasable === false || body.purchasable === 0 ? 0 : 1,
     priority: Number(body.priority) || 0,
   };
 }

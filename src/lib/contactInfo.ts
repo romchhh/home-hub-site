@@ -57,8 +57,8 @@ export type ContactInfo = {
   heroShowroomTitle: { sv: string; en: string };
 };
 
-const phoneEnv = process.env.NEXT_PUBLIC_SHOWROOM_PHONE?.trim() || "+46812345678";
-const emailEnv = process.env.NEXT_PUBLIC_SHOWROOM_EMAIL?.trim() || "hello@homehub.se";
+const phoneEnv = process.env.NEXT_PUBLIC_SHOWROOM_PHONE?.trim() || "+46737430927";
+const emailEnv = process.env.NEXT_PUBLIC_SHOWROOM_EMAIL?.trim() || "info@home-hub.se";
 const whatsappEnv = process.env.NEXT_PUBLIC_WHATSAPP_URL?.trim() || "";
 
 export const defaultContactInfoStored: ContactInfoStored = {
