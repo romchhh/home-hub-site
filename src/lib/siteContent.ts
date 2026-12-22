@@ -93,11 +93,12 @@ export const defaultHomepageContentStored: HomepageContentStored = {
 };
 
 export const defaultAnalyticsSettings: AnalyticsSettingsStored = {
-  ga4Id: "G-BRDQP3CR67",
+  /** One or more GA4 IDs, comma-separated. The first property holds the history. */
+  ga4Id: "G-BRDQP3CR67, G-XP1QS4TGBR",
   gtmId: "GTM-M3WMD66Z",
   googleAdsId: "AW-18539496369",
   googleAdsConversionSendTo: "AW-18539496369/PqU3CLyxkrodELGHqYhF",
-  metaPixelId: "",
+  metaPixelId: "1720103662810854",
 };
 
 export const emptyPageSeo = (): PageSeoStored => ({

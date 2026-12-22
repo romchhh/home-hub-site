@@ -385,7 +385,7 @@ const sv = {
         title: "Ändamål och rättslig grund",
         paragraphs: [
           "Vi behandlar personuppgifter för att besvara förfrågningar, lämna offerter, fullgöra avtal, leverera produkter och ge kundservice (avtal / berättigat intresse).",
-          "Vi använder analyscookies endast om du har samtyckt till dem.",
+          "Vi använder analys- och marknadsföringscookies endast om du har samtyckt till dem. Då kan uppgifter om ditt besök delas med Google och Meta.",
           "Vi kan också behandla uppgifter när det krävs enligt lag, till exempel bokföring.",
         ],
       },
@@ -405,7 +405,7 @@ const sv = {
         title: "Dina rättigheter",
         paragraphs: [
           "Du har rätt att begära tillgång, rättelse, radering, begränsning och i vissa fall dataportabilitet, samt att invända mot behandling som grundas på berättigat intresse.",
-          "Du kan när som helst återkalla samtycke till analyscookies. Du har också rätt att lämna klagomål till Integritetsskyddsmyndigheten (IMY).",
+          "Du kan när som helst återkalla samtycke till analys- och marknadsföringscookies. Du har också rätt att lämna klagomål till Integritetsskyddsmyndigheten (IMY).",
         ],
       },
       {
@@ -584,9 +584,9 @@ const sv = {
         ],
       },
       {
-        title: "Analyscookies",
+        title: "Analys- och marknadsföringscookies",
         paragraphs: [
-          "Om du accepterar analyscookies kan vi använda Google Analytics och Google Tag Manager för att förstå trafik, användning och konverteringar (t.ex. skickade förfrågningar). Dessa cookies sätts först efter ditt samtycke och kan återkallas när som helst via cookievalet.",
+          "Om du accepterar alla cookies kan vi använda Google Analytics, Google Tag Manager, Google Ads och Meta Pixel (Facebook och Instagram) för att förstå trafik, användning och konverteringar (t.ex. skickade förfrågningar) och för att mäta och anpassa vår annonsering. Dessa cookies sätts först efter ditt samtycke och kan återkallas när som helst via cookievalet.",
         ],
       },
       {
@@ -670,7 +670,7 @@ const sv = {
   },
   cookieBanner: {
     title: "Vi använder cookies",
-    text: "Vi använder nödvändiga cookies för att webbplatsen ska fungera, och analyscookies för att förstå hur den används. Du kan acceptera alla eller endast nödvändiga.",
+    text: "Vi använder nödvändiga cookies för att webbplatsen ska fungera, och analys- och marknadsföringscookies för att förstå hur den används och mäta vår annonsering. Du kan acceptera alla eller endast nödvändiga.",
     acceptAll: "Acceptera alla",
     essentialOnly: "Endast nödvändiga",
     learnMore: "Läs mer om cookies",
@@ -1064,7 +1064,7 @@ const en: Dictionary = {
         title: "Purposes and legal basis",
         paragraphs: [
           "We process personal data to answer enquiries, provide quotes, fulfil contracts, deliver products and provide customer service (contract / legitimate interest).",
-          "We use analytics cookies only if you have consented to them.",
+          "We use analytics and marketing cookies only if you have consented to them. Data about your visit may then be shared with Google and Meta.",
           "We may also process data when required by law, for example bookkeeping.",
         ],
       },
@@ -1084,7 +1084,7 @@ const en: Dictionary = {
         title: "Your rights",
         paragraphs: [
           "You have the right to request access, rectification, erasure, restriction and in some cases data portability, and to object to processing based on legitimate interest.",
-          "You may withdraw consent to analytics cookies at any time. You also have the right to lodge a complaint with the Swedish Authority for Privacy Protection (IMY).",
+          "You may withdraw consent to analytics and marketing cookies at any time. You also have the right to lodge a complaint with the Swedish Authority for Privacy Protection (IMY).",
         ],
       },
       {
@@ -1263,9 +1263,9 @@ const en: Dictionary = {
         ],
       },
       {
-        title: "Analytics cookies",
+        title: "Analytics and marketing cookies",
         paragraphs: [
-          "If you accept analytics cookies we may use Google Analytics and Google Tag Manager to understand traffic, usage and conversions (e.g. submitted enquiries). These cookies are set only after your consent and can be withdrawn at any time via the cookie choice.",
+          "If you accept all cookies we may use Google Analytics, Google Tag Manager, Google Ads and Meta Pixel (Facebook and Instagram) to understand traffic, usage and conversions (e.g. submitted enquiries) and to measure and tailor our advertising. These cookies are set only after your consent and can be withdrawn at any time via the cookie choice.",
         ],
       },
       {
@@ -1349,7 +1349,7 @@ const en: Dictionary = {
   },
   cookieBanner: {
     title: "We use cookies",
-    text: "We use necessary cookies to make the site work, and analytics cookies to understand how it is used. You can accept all or necessary cookies only.",
+    text: "We use necessary cookies to make the site work, and analytics and marketing cookies to understand how it is used and measure our advertising. You can accept all or necessary cookies only.",
     acceptAll: "Accept all",
     essentialOnly: "Necessary only",
     learnMore: "Learn more about cookies",

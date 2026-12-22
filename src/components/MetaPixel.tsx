@@ -20,7 +20,8 @@ export function MetaPixel({ pixelId }: { pixelId: string }) {
     return () => window.removeEventListener(COOKIE_CONSENT_EVENT, sync);
   }, []);
 
-  if (!enabled || !pixelId.trim()) return null;
+  const id = pixelId.trim();
+  if (!enabled || !/^\d+$/.test(id)) return null;
 
   return (
     <>
@@ -34,7 +35,7 @@ export function MetaPixel({ pixelId }: { pixelId: string }) {
           t.src=v;s=b.getElementsByTagName(e)[0];
           s.parentNode.insertBefore(t,s)}(window, document,'script',
           'https://connect.facebook.net/en_US/fbevents.js');
-          fbq('init', '${pixelId.trim()}');
+          fbq('init', '${id}');
           fbq('track', 'PageView');
         `}
       </Script>
