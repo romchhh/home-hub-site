@@ -27,6 +27,9 @@ const sv = {
     language: "Språk",
     openSavedItems: "Visa valda modeller",
     openSavedItemsEmpty: "Valda modeller — utforska katalogen",
+    openCart: "Öppna varukorgen",
+    openCartEmpty: "Varukorgen är tom",
+    cart: "Varukorg",
   },
   savedPage: {
     breadcrumb: "Valda modeller",
@@ -196,6 +199,11 @@ const sv = {
       removeItem: "Ta bort",
       addShort: "Lägg till",
     },
+    addToCart: "Lägg i varukorg",
+    buyNow: "Köp nu",
+    addedToCart: "Tillagd i varukorgen",
+    priceOnRequest: "Pris på förfrågan",
+    inquireCta: "Begär offert",
   },
   about: {
     breadcrumb: "Om oss",
@@ -339,15 +347,15 @@ const sv = {
     legalHeading: "Juridiskt",
     privacy: "Integritetspolicy",
     terms: "Köpvillkor",
-    shipping: "Leveranspolicy",
-    returns: "Retur & återbetalning",
+    shipping: "Leveransvillkor",
+    returns: "Retur och ångerrätt",
     cookies: "Cookies",
   },
   legal: {
     privacyTitle: "Integritetspolicy",
     termsTitle: "Köpvillkor",
-    shippingTitle: "Leveranspolicy",
-    returnsTitle: "Retur- och återbetalningspolicy",
+    shippingTitle: "Leveransvillkor",
+    returnsTitle: "Retur och ångerrätt",
     cookiesTitle: "Cookies",
     privacyIntro:
       "Denna integritetspolicy beskriver hur Home Hub Stockholm AB (\"vi\", \"oss\") behandlar personuppgifter när du besöker vår webbplats, kontaktar oss eller gör en beställning.",
@@ -400,40 +408,40 @@ const sv = {
       },
     ],
     termsIntro:
-      "Dessa köpvillkor gäller när du beställer produkter från Home Hub Stockholm AB via webbplats, showroom eller offert. Genom att lägga en beställning godkänner du villkoren.",
+      "Dessa köpvillkor gäller när du beställer produkter från Home Hub Stockholm AB via webbplatsen, i showroom eller efter offert. Genom att slutföra en beställning godkänner du villkoren.",
     termsSections: [
       {
         title: "Säljare",
         paragraphs: [
-          "Säljare är Home Hub Stockholm AB, org.nr 556218-7475, momsregistrerad. Showroom: Fredensvägen 4C, 174 53 Sundbyberg, Sverige. Telefon och e-post finns på kontaktsidan.",
+          "Säljare är Home Hub Stockholm AB, org.nr 556218-7475, momsregistrerad. Showroom och besöksadress: Fredensvägen 4C, 174 53 Sundbyberg, Sverige. Telefon: +46 73 743 09 27. E-post: info@home-hub.se.",
         ],
       },
       {
         title: "Produkter och priser",
         paragraphs: [
-          "Produkter som dörrar och golv tillverkas eller anpassas efter mått, material och övriga val. Priser i katalog och på webbplatsen är vägledande tills en skriftlig offert eller orderbekräftelse har godkänts.",
-          "Alla priser anges i SEK. Om inte annat anges i offerten är priser inklusive moms för konsumenter. Slutligt pris, leveranstid och specifikation framgår av offert eller orderbekräftelse.",
+          "Alla priser på webbplatsen anges i svenska kronor (SEK) och inkluderar 25 % moms. Priset som visas på produktsidan är det pris som läggs i varukorgen.",
+          "Produkter med texten Pris på förfrågan beställs via offert. För måttbeställda dörrar och golv kan slutlig specifikation och eventuella tillägg bekräftas i offert eller orderbekräftelse.",
         ],
       },
       {
         title: "Beställning och betalning",
         paragraphs: [
-          "Beställning sker efter offert. En bindande beställning uppstår när du godkänner offert/orderbekräftelse och eventuell avtalad förskottsbetalning har mottagits.",
-          "Betalning sker via faktura och banköverföring (Swish eller kort om det anges i offerten). Förskott, delbetalning eller slutbetalning anges i offert eller faktura. Vid försenad betalning förbehåller vi oss rätten att skjuta upp produktion och leverans.",
+          "Du kan lägga en beställning i kassan utan att skapa konto. En beställning är mottagen när du får en orderbekräftelse med ordernummer.",
+          "Betalning sker med faktura. Fakturan skickas via e-post efter orderbekräftelse. Betalningsvillkor är 14 dagar från fakturadatum, om inte annat anges på fakturan. Vid försenad betalning kan vi skjuta upp leverans eller upphämtning.",
         ],
       },
       {
         title: "Leverans och montering",
         paragraphs: [
-          "Se vår leveranspolicy för fraktkostnad, leveranssätt, hanteringstid och leveransområde. Kortfattat: varor skickas från Sverige efter tillverkning; kostnad och tid anges i offerten.",
-          "Eventuell montering och tilläggsarbeten avtalas separat och ingår endast om det uttryckligen anges.",
+          "Standardalternativet i kassan är kostnadsfri upphämtning i showroom på Fredensvägen 4C, Sundbyberg (0 kr). Hemleverans kan väljas när det alternativet är aktiverat. Leveranskostnaden beror på orderns storlek och bekräftas i offert eller orderbekräftelse.",
+          "Leverans- eller upphämtningstid bekräftas i orderbekräftelsen. Vi anger inget fast leveransdatum i kassan. Montering ingår endast om det uttryckligen avtalats.",
         ],
       },
       {
         title: "Ångerrätt, retur och återbetalning",
         paragraphs: [
-          "Se vår retur- och återbetalningspolicy. Kortfattat: varan återlämnas inte eftersom den tillverkas i sin helhet på beställning efter dina mått och val.",
-          "Vid fabrikationsfel eller transportskada gäller reklamation enligt lag — kontakta oss omgående.",
+          "För standardvaror som inte är måttbeställda har konsumenter 14 dagars ångerrätt enligt distansavtalslagen. Se sidan Retur och ångerrätt för hur du returnerar till Fredensvägen 4C.",
+          "Måttbeställda dörrar och golv omfattas av undantaget i 2 kap. 11 § distansavtalslagen. Vid fabrikationsfel eller transportskada gäller reklamation enligt lag — kontakta oss omgående.",
         ],
       },
       {
@@ -456,34 +464,41 @@ const sv = {
       },
     ],
     shippingIntro:
-      "Denna leveranspolicy beskriver hur Home Hub Stockholm AB levererar produkter som beställs via webbplats, showroom eller offert.",
+      "Dessa leveransvillkor beskriver upphämtning och leverans för produkter som beställs från Home Hub Stockholm AB via webbplats, showroom eller offert.",
     shippingSections: [
       {
         title: "Avsändare och leveransområde",
         paragraphs: [
-          "Varor skickas från vår verksamhet i Sundbyberg / Stockholmsområdet, Sverige (Fredensvägen 4C, 174 53 Sundbyberg).",
-          "Vi levererar främst inom Sverige. Leverans till andra länder kan erbjudas efter särskild överenskommelse i offerten.",
+          "Home Hub Stockholm AB utgår från Fredensvägen 4C, 174 53 Sundbyberg, Sverige. Telefon +46 73 743 09 27, e-post info@home-hub.se.",
+          "Vi levererar främst inom Sverige. Leverans till andra länder kan erbjudas efter särskild överenskommelse.",
         ],
       },
       {
-        title: "Leveranssätt",
+        title: "Upphämtning i showroom",
         paragraphs: [
-          "Leverans sker med fraktbolag till angiven adress, eller som upphämtning i showroom om det avtalats.",
-          "Stora gods (t.ex. dörrar) kan kräva hemleverans till tomtgräns eller lastkaj. Exakt leveranssätt anges i offert eller orderbekräftelse.",
+          "Standardalternativet i kassan är upphämtning i showroom på Fredensvägen 4C, 174 53 Sundbyberg. Upphämtning kostar 0 kr.",
+          "När ordern är klar för upphämtning meddelar vi dig. Ta med ordernummer och giltig legitimation.",
         ],
       },
       {
-        title: "Hanteringstid och leveranstid",
+        title: "Hemleverans",
         paragraphs: [
-          "Produkter tillverkas eller anpassas efter beställning. Produktionstid anges i offerten och är vanligen 4–12 veckor beroende på produkt, material och belastning.",
-          "När varan är klar meddelar vi dig. Transporttid inom Sverige är normalt 1–5 arbetsdagar efter avsändning. Uppskattad leveransvecka framgår av offerten.",
+          "Hemleverans kan väljas i kassan när alternativet är aktiverat. Leveranskostnaden beror på orderns storlek och bekräftas i offert eller orderbekräftelse. Vi lägger inte på en obekräftad fraktavgift i kassan.",
+          "Stora gods, till exempel dörrar, kan kräva leverans till tomtgräns eller lastkaj. Exakt leveranssätt anges i orderbekräftelsen.",
+        ],
+      },
+      {
+        title: "Leveranstid",
+        paragraphs: [
+          "Leverans- eller upphämtningstid bekräftas i orderbekräftelsen efter att vi har gått igenom ordern. Vi lovar inget fast leveransdatum i kassan eller på produktsidan.",
+          "När varan är klar för upphämtning eller avsändning kontaktar vi dig på den e-postadress eller det telefonnummer som angavs i beställningen.",
         ],
       },
       {
         title: "Fraktkostnad",
         paragraphs: [
-          "Fraktkostnad beräknas utifrån vikt, volym, leveransadress och valt leveranssätt. Kostnaden anges tydligt i offerten innan du godkänner beställningen — antingen som separat rad eller inkluderad i priset.",
-          "Inga dolda avgifter tillkommer efter godkänd offert, utöver vad som följer av ändrade leveransuppgifter på kundens begäran.",
+          "Upphämtning i showroom är 0 kr. Eventuell kostnad för hemleverans beror på orderns storlek och bekräftas innan leveransen genomförs.",
+          "Inga dolda avgifter tillkommer utöver vad som anges i kassan, offerten eller orderbekräftelsen, förutom ändringar som du själv begär.",
         ],
       },
       {
@@ -501,27 +516,33 @@ const sv = {
       },
     ],
     returnsIntro:
-      "Denna policy beskriver retur, ångerrätt och återbetalning för produkter från Home Hub Stockholm AB.",
+      "Här beskrivs ångerrätt, retur och återbetalning för produkter från Home Hub Stockholm AB.",
     returnsSections: [
       {
-        title: "Inga returer för specialtillverkade varor",
+        title: "14 dagars ångerrätt för standardvaror",
         paragraphs: [
-          "Varan återlämnas inte eftersom den tillverkas i sin helhet på beställning efter dina mått, material och övriga val.",
-          "Det finns därför ingen generell returfrist för ånger eller ombestämning efter att produktion har påbörjats eller varan är specialanpassad.",
+          "Om du är konsument och köper en standardvara på distans har du 14 dagars ångerrätt enligt lagen om distansavtal och avtal utanför affärslokaler. Ångerfristen börjar den dag du eller någon som du har utsett tar emot varan.",
+          "Meddela oss inom ångerfristen att du vill frånträda avtalet, via e-post till info@home-hub.se eller telefon +46 73 743 09 27. Ange ordernummer.",
         ],
       },
       {
-        title: "Ångerrätt",
+        title: "Så returnerar du",
         paragraphs: [
-          "Varor som tillverkas eller väsentligt anpassas efter kundens specifikation omfattas inte av lagstadgad ångerrätt vid distansavtal (konsument).",
-          "Om en standardvara utan specialanpassning skulle säljas på distans gäller i förekommande fall 14 dagars ångerrätt enligt lag — detta anges i så fall särskilt i offerten. För våra specialtillverkade dörrar och golv gäller normalt ingen ångerrätt.",
+          "Returnera varan till Home Hub Stockholm AB, Fredensvägen 4C, 174 53 Sundbyberg. Du kan också lämna den i showroom under öppettiderna.",
+          "Varan ska returneras i väsentligen oförändrat skick. Du ansvarar för att varan packas så att den inte skadas under returen. Direkta returkostnader betalas av dig om inte annat följer av tvingande regler.",
         ],
       },
       {
-        title: "Avbeställning före produktion",
+        title: "Återbetalning",
         paragraphs: [
-          "Om du avbeställer innan produktion har startat kan vi återbetala erlagd förskottsbetalning minus eventuella dokumenterade kostnader som redan uppstått (t.ex. måttagning eller materialreservation), enligt överenskommelse i offerten.",
-          "När produktion har startat kan ordern normalt inte avbeställas, returneras eller bytas.",
+          "När vi har tagit emot returen, eller när du har visat att varan har skickats tillbaka, återbetalar vi inom 14 dagar. Återbetalningen sker till samma betalningssätt som användes, normalt genom kreditering av fakturan eller banköverföring.",
+        ],
+      },
+      {
+        title: "Måttbeställda dörrar och golv",
+        paragraphs: [
+          "Ångerrätten gäller inte för varor som har tillverkats enligt dina anvisningar eller som har fått en tydlig personlig prägel, enligt 2 kap. 11 § distansavtalslagen. Det gäller måttbeställda dörrar och golv som anpassas efter dina mått, material och övriga val.",
+          "Om du avbeställer en måttbeställd vara innan tillverkning har startat kan vi återbetala erlagd betalning minus dokumenterade kostnader som redan uppstått, enligt överenskommelse.",
         ],
       },
       {
@@ -533,16 +554,9 @@ const sv = {
         ],
       },
       {
-        title: "Återbetalning",
-        paragraphs: [
-          "När återbetalning ska ske (t.ex. godkänd reklamation eller avbeställning före produktion) återbetalar vi till samma betalningssätt som användes, normalt via banköverföring.",
-          "Återbetalning genomförs inom 14 dagar efter att vi godkänt ärendet och, vid behov, mottagit retur eller bekräftat felet. Du får bekräftelse på belopp och tidplan.",
-        ],
-      },
-      {
         title: "Kontakt",
         paragraphs: [
-          "Frågor om retur eller återbetalning: kontakta Home Hub Stockholm AB via e-post eller telefon enligt kontaktsidan. Org.nr 556218-7475, Fredensvägen 4C, 174 53 Sundbyberg.",
+          "Frågor om retur, ångerrätt eller återbetalning: kontakta Home Hub Stockholm AB, Fredensvägen 4C, 174 53 Sundbyberg, telefon +46 73 743 09 27, e-post info@home-hub.se. Org.nr 556218-7475.",
         ],
       },
     ],
@@ -580,6 +594,71 @@ const sv = {
         ],
       },
     ],
+  },
+  cart: {
+    title: "Varukorg",
+    lead: "Justera antal, se moms och gå vidare till kassan.",
+    empty: "Varukorgen är tom.",
+    browse: "Till katalogen",
+    quantity: "Antal",
+    remove: "Ta bort",
+    subtotal: "Delsumma",
+    vat: "Varav 25 % moms",
+    vatIncl: "inkl. 25 % moms",
+    checkout: "Till kassan",
+    continue: "Fortsätt handla",
+    close: "Stäng varukorgen",
+    unavailable: "Webbshoppen är tillfälligt stängd. Kontakta oss så hjälper vi dig.",
+  },
+  checkout: {
+    title: "Kassa",
+    lead: "Fyll i dina uppgifter och slutför beställningen. Betalning sker med faktura.",
+    summary: "Ordersammanfattning",
+    customer: "Dina uppgifter",
+    name: "Fullständigt namn",
+    email: "E-post",
+    phone: "Telefon",
+    street: "Gatuadress",
+    postalCode: "Postnummer",
+    city: "Ort",
+    company: "Företagsnamn (valfritt)",
+    orgNr: "Org.nr (valfritt)",
+    note: "Meddelande till ordern (valfritt)",
+    delivery: "Leverans eller upphämtning",
+    deliveryPending: "Bekräftas i orderbekräftelsen",
+    payment: "Betalning",
+    invoice: "Faktura",
+    termsPrefix: "Jag godkänner",
+    termsLink: "köpvillkoren",
+    and: "och",
+    privacyLink: "integritetspolicyn",
+    submit: "Slutför beställning",
+    submitting: "Skickar beställning…",
+    empty: "Varukorgen är tom. Lägg till en produkt innan du går till kassan.",
+    error: "Beställningen kunde inte genomföras. Kontrollera uppgifterna och försök igen.",
+    subtotal: "Delsumma",
+    vat: "Varav 25 % moms",
+    shipping: "Leverans / upphämtning",
+    total: "Att betala",
+    vatIncl: "inkl. 25 % moms",
+  },
+  orderConfirmation: {
+    title: "Tack för din beställning",
+    lead: "Vi har tagit emot din order. En bekräftelse med ordernummer visas nedan.",
+    orderNumber: "Ordernummer",
+    payment: "Betalning",
+    invoice: "Faktura",
+    delivery: "Leverans / upphämtning",
+    customer: "Kunduppgifter",
+    items: "Produkter",
+    subtotal: "Delsumma",
+    vat: "Varav 25 % moms",
+    shipping: "Leverans / upphämtning",
+    total: "Totalt",
+    vatIncl: "inkl. 25 % moms",
+    pendingDelivery: "Leveranskostnaden beror på orderns storlek och bekräftas i orderbekräftelsen.",
+    notFound: "Ordern hittades inte.",
+    backHome: "Till startsidan",
   },
   cookieBanner: {
     title: "Vi använder cookies",
@@ -619,6 +698,9 @@ const en: Dictionary = {
     language: "Language",
     openSavedItems: "View selected models",
     openSavedItemsEmpty: "Selected models — browse the catalog",
+    openCart: "Open cart",
+    openCartEmpty: "Cart is empty",
+    cart: "Cart",
   },
   savedPage: {
     breadcrumb: "Selected items",
@@ -788,6 +870,11 @@ const en: Dictionary = {
       removeItem: "Remove",
       addShort: "Add",
     },
+    addToCart: "Add to cart",
+    buyNow: "Buy now",
+    addedToCart: "Added to cart",
+    priceOnRequest: "Price on request",
+    inquireCta: "Request a quote",
   },
   about: {
     breadcrumb: "About us",
@@ -931,15 +1018,15 @@ const en: Dictionary = {
     legalHeading: "Legal",
     privacy: "Privacy policy",
     terms: "Terms of purchase",
-    shipping: "Shipping policy",
-    returns: "Returns & refunds",
+    shipping: "Shipping terms",
+    returns: "Returns and withdrawal",
     cookies: "Cookies",
   },
   legal: {
     privacyTitle: "Privacy policy",
     termsTitle: "Terms of purchase",
-    shippingTitle: "Shipping policy",
-    returnsTitle: "Return and refund policy",
+    shippingTitle: "Shipping terms",
+    returnsTitle: "Returns and right of withdrawal",
     cookiesTitle: "Cookies",
     privacyIntro:
       "This privacy policy explains how Home Hub Stockholm AB (\"we\", \"us\") processes personal data when you visit our website, contact us or place an order.",
@@ -992,40 +1079,40 @@ const en: Dictionary = {
       },
     ],
     termsIntro:
-      "These terms of purchase apply when you order products from Home Hub Stockholm AB via the website, showroom or quotation. By placing an order you accept these terms.",
+      "These terms of purchase apply when you order products from Home Hub Stockholm AB via the website, showroom or a quote. By completing an order you accept these terms.",
     termsSections: [
       {
         title: "Seller",
         paragraphs: [
-          "The seller is Home Hub Stockholm AB, company registration number 556218-7475, VAT registered. Showroom: Fredensvägen 4C, 174 53 Sundbyberg, Sweden. Phone and email are listed on the contact page.",
+          "The seller is Home Hub Stockholm AB, company registration number 556218-7475, VAT registered. Showroom and visiting address: Fredensvägen 4C, 174 53 Sundbyberg, Sweden. Phone: +46 73 743 09 27. Email: info@home-hub.se.",
         ],
       },
       {
         title: "Products and prices",
         paragraphs: [
-          "Products such as doors and flooring are manufactured or adapted to measurements, materials and other choices. Prices in the catalogue and on the website are indicative until a written quote or order confirmation has been accepted.",
-          "All prices are in SEK. Unless otherwise stated in the quote, consumer prices include VAT. Final price, lead time and specification are stated in the quote or order confirmation.",
+          "All prices on the website are in Swedish kronor (SEK) and include 25% VAT. The price shown on the product page is the price added to the cart.",
+          "Products marked Price on request are ordered by quote. For made-to-measure doors and flooring, the final specification and any extras may be confirmed in the quote or order confirmation.",
         ],
       },
       {
         title: "Order and payment",
         paragraphs: [
-          "Orders are placed after a quote. A binding order is formed when you accept the quote/order confirmation and any agreed deposit has been received.",
-          "Payment is made by invoice and bank transfer (Swish or card if stated in the quote). Deposit, instalments or final payment are stated in the quote or invoice. In case of late payment we reserve the right to postpone production and delivery.",
+          "You can place an order at checkout without creating an account. An order is received when you see an order confirmation with an order number.",
+          "Payment is by invoice. The invoice is sent by email after order confirmation. Payment terms are 14 days from the invoice date unless the invoice states otherwise. Late payment may delay delivery or pickup.",
         ],
       },
       {
         title: "Delivery and installation",
         paragraphs: [
-          "See our shipping policy for freight cost, delivery methods, handling time and delivery area. In short: goods ship from Sweden after manufacturing; cost and timing are stated in the quote.",
-          "Any installation and additional work is agreed separately and is included only if expressly stated.",
+          "The default checkout option is free showroom pickup at Fredensvägen 4C, Sundbyberg (SEK 0). Home delivery can be selected when that option is enabled. The delivery cost depends on the size of the order and is confirmed in the quote or order confirmation.",
+          "The delivery or pickup time is confirmed in the order confirmation. Checkout does not promise a fixed delivery date. Installation is included only if expressly agreed.",
         ],
       },
       {
         title: "Withdrawal, returns and refunds",
         paragraphs: [
-          "See our return and refund policy. In short: the product cannot be returned because it is manufactured entirely to order according to your measurements and choices.",
-          "For manufacturing defects or transport damage, complaints are handled under applicable law — contact us promptly.",
+          "Consumers who buy a standard item at a distance have a 14-day right of withdrawal under the Swedish Distance Contracts Act. See Returns and right of withdrawal for how to return goods to Fredensvägen 4C.",
+          "Made-to-measure doors and flooring are covered by the exception in Chapter 2, Section 11 of the Distance Contracts Act. For manufacturing defects or transport damage, complaints are handled under applicable law — contact us promptly.",
         ],
       },
       {
@@ -1048,34 +1135,41 @@ const en: Dictionary = {
       },
     ],
     shippingIntro:
-      "This shipping policy describes how Home Hub Stockholm AB delivers products ordered via the website, showroom or quotation.",
+      "These shipping terms describe pickup and delivery for products ordered from Home Hub Stockholm AB via the website, showroom or a quote.",
     shippingSections: [
       {
         title: "Ship-from location and delivery area",
         paragraphs: [
-          "Goods are dispatched from our operations in Sundbyberg / the Stockholm area, Sweden (Fredensvägen 4C, 174 53 Sundbyberg).",
-          "We mainly deliver within Sweden. Delivery to other countries may be offered by special agreement in the quote.",
+          "Home Hub Stockholm AB operates from Fredensvägen 4C, 174 53 Sundbyberg, Sweden. Phone +46 73 743 09 27, email info@home-hub.se.",
+          "We mainly deliver within Sweden. Delivery to other countries may be offered by special agreement.",
         ],
       },
       {
-        title: "Delivery methods",
+        title: "Showroom pickup",
         paragraphs: [
-          "Delivery is made by freight carrier to the stated address, or as showroom collection if agreed.",
-          "Large goods (e.g. doors) may require home delivery to the property boundary or loading bay. The exact method is stated in the quote or order confirmation.",
+          "The default checkout option is pickup at the showroom, Fredensvägen 4C, 174 53 Sundbyberg. Pickup costs SEK 0.",
+          "We will contact you when the order is ready for collection. Please bring the order number and valid identification.",
         ],
       },
       {
-        title: "Handling time and delivery time",
+        title: "Home delivery",
         paragraphs: [
-          "Products are manufactured or adapted to order. Production time is stated in the quote and is usually 4–12 weeks depending on product, materials and capacity.",
-          "When the goods are ready we will notify you. Transit time within Sweden is normally 1–5 business days after dispatch. An estimated delivery week is stated in the quote.",
+          "Home delivery can be selected at checkout when the option is enabled. The delivery cost depends on the size of the order and is confirmed in the quote or order confirmation. Checkout does not add an unconfirmed shipping fee.",
+          "Large goods such as doors may require delivery to the property boundary or a loading bay. The exact method is stated in the order confirmation.",
+        ],
+      },
+      {
+        title: "Delivery time",
+        paragraphs: [
+          "The delivery or pickup time is confirmed in the order confirmation after we have reviewed the order. We do not promise a fixed delivery date at checkout or on the product page.",
+          "When the goods are ready for pickup or dispatch we contact you using the email address or phone number given in the order.",
         ],
       },
       {
         title: "Shipping cost",
         paragraphs: [
-          "Shipping cost is calculated from weight, volume, delivery address and chosen method. The cost is clearly stated in the quote before you accept the order — either as a separate line or included in the price.",
-          "No hidden fees are added after an accepted quote, other than changes requested by the customer to delivery details.",
+          "Showroom pickup is SEK 0. Any home-delivery cost depends on the size of the order and is confirmed before delivery takes place.",
+          "No hidden fees are added beyond what is stated at checkout, in the quote or in the order confirmation, except changes you request yourself.",
         ],
       },
       {
@@ -1093,27 +1187,33 @@ const en: Dictionary = {
       },
     ],
     returnsIntro:
-      "This policy describes returns, right of withdrawal and refunds for products from Home Hub Stockholm AB.",
+      "This page describes the right of withdrawal, returns and refunds for products from Home Hub Stockholm AB.",
     returnsSections: [
       {
-        title: "No returns for made-to-order goods",
+        title: "14-day right of withdrawal for standard items",
         paragraphs: [
-          "The product cannot be returned because it is manufactured entirely to order according to your measurements, materials and other choices.",
-          "There is therefore no general return window for change of mind once production has started or the goods are custom-made.",
+          "If you are a consumer and buy a standard item at a distance, you have a 14-day right of withdrawal under the Swedish Distance and Off-Premises Contracts Act. The withdrawal period starts on the day you, or someone you appoint, receive the goods.",
+          "Tell us within the withdrawal period that you wish to withdraw, by email to info@home-hub.se or phone +46 73 743 09 27. Include the order number.",
         ],
       },
       {
-        title: "Right of withdrawal",
+        title: "How to return",
         paragraphs: [
-          "Goods that are made or substantially customised to the customer's specification are not covered by the statutory right of withdrawal for distance contracts (consumers).",
-          "If a non-customised standard product were sold at a distance, a 14-day right of withdrawal may apply by law — this would then be stated specifically in the quote. For our made-to-order doors and flooring, withdrawal normally does not apply.",
+          "Return the goods to Home Hub Stockholm AB, Fredensvägen 4C, 174 53 Sundbyberg. You may also leave them at the showroom during opening hours.",
+          "The goods should be returned in essentially unchanged condition. You are responsible for packing them so they are not damaged in return transit. Direct return costs are paid by you unless mandatory rules say otherwise.",
         ],
       },
       {
-        title: "Cancellation before production",
+        title: "Refunds",
         paragraphs: [
-          "If you cancel before production has started we may refund any deposit paid minus documented costs already incurred (e.g. measuring or material reservation), as agreed in the quote.",
-          "Once production has started, the order can normally not be cancelled, returned or exchanged.",
+          "Once we have received the return, or you have shown that the goods have been sent back, we refund within 14 days. The refund is made to the same payment method used, normally by crediting the invoice or by bank transfer.",
+        ],
+      },
+      {
+        title: "Made-to-measure doors and flooring",
+        paragraphs: [
+          "The right of withdrawal does not apply to goods made to your specifications or clearly personalised, under Chapter 2, Section 11 of the Distance Contracts Act. This covers made-to-measure doors and flooring adapted to your measurements, materials and other choices.",
+          "If you cancel a made-to-measure item before manufacturing has started, we may refund payment received minus documented costs already incurred, as agreed.",
         ],
       },
       {
@@ -1125,16 +1225,9 @@ const en: Dictionary = {
         ],
       },
       {
-        title: "Refunds",
-        paragraphs: [
-          "When a refund is due (e.g. approved complaint or cancellation before production) we refund to the same payment method used, normally by bank transfer.",
-          "Refunds are completed within 14 days after we approve the case and, if needed, receive a return or confirm the defect. You will receive confirmation of the amount and timeline.",
-        ],
-      },
-      {
         title: "Contact",
         paragraphs: [
-          "Questions about returns or refunds: contact Home Hub Stockholm AB by email or phone via the contact page. Company no. 556218-7475, Fredensvägen 4C, 174 53 Sundbyberg.",
+          "Questions about returns, withdrawal or refunds: contact Home Hub Stockholm AB, Fredensvägen 4C, 174 53 Sundbyberg, phone +46 73 743 09 27, email info@home-hub.se. Company no. 556218-7475.",
         ],
       },
     ],
@@ -1172,6 +1265,71 @@ const en: Dictionary = {
         ],
       },
     ],
+  },
+  cart: {
+    title: "Cart",
+    lead: "Adjust quantities, review VAT and continue to checkout.",
+    empty: "Your cart is empty.",
+    browse: "Browse the catalogue",
+    quantity: "Quantity",
+    remove: "Remove",
+    subtotal: "Subtotal",
+    vat: "Of which 25% VAT",
+    vatIncl: "incl. 25% VAT",
+    checkout: "Checkout",
+    continue: "Continue shopping",
+    close: "Close cart",
+    unavailable: "The webshop is temporarily closed. Contact us and we will help you.",
+  },
+  checkout: {
+    title: "Checkout",
+    lead: "Enter your details and place the order. Payment is by invoice.",
+    summary: "Order summary",
+    customer: "Your details",
+    name: "Full name",
+    email: "Email",
+    phone: "Phone",
+    street: "Street address",
+    postalCode: "Postal code",
+    city: "City",
+    company: "Company name (optional)",
+    orgNr: "Company registration number (optional)",
+    note: "Order note (optional)",
+    delivery: "Delivery or pickup",
+    deliveryPending: "Confirmed in the order confirmation",
+    payment: "Payment",
+    invoice: "Invoice",
+    termsPrefix: "I accept the",
+    termsLink: "terms of purchase",
+    and: "and",
+    privacyLink: "privacy policy",
+    submit: "Place order",
+    submitting: "Placing order…",
+    empty: "Your cart is empty. Add a product before going to checkout.",
+    error: "The order could not be placed. Check your details and try again.",
+    subtotal: "Subtotal",
+    vat: "Of which 25% VAT",
+    shipping: "Delivery / pickup",
+    total: "Total",
+    vatIncl: "incl. 25% VAT",
+  },
+  orderConfirmation: {
+    title: "Thank you for your order",
+    lead: "We have received your order. Your order number is shown below.",
+    orderNumber: "Order number",
+    payment: "Payment",
+    invoice: "Invoice",
+    delivery: "Delivery / pickup",
+    customer: "Customer details",
+    items: "Products",
+    subtotal: "Subtotal",
+    vat: "Of which 25% VAT",
+    shipping: "Delivery / pickup",
+    total: "Total",
+    vatIncl: "incl. 25% VAT",
+    pendingDelivery: "The delivery cost depends on the size of the order and is confirmed in the order confirmation.",
+    notFound: "The order could not be found.",
+    backHome: "Back to home",
   },
   cookieBanner: {
     title: "We use cookies",

@@ -57,6 +57,7 @@ type ProductFormValues = {
   priority: number;
   featured: boolean;
   published: boolean;
+  purchasable: boolean;
 };
 
 type Initial = Partial<ProductFormValues> & {
@@ -89,6 +90,7 @@ const empty: ProductFormValues = {
   priority: 0,
   featured: false,
   published: true,
+  purchasable: true,
 };
 
 function Field({
@@ -207,6 +209,8 @@ export default function ProductForm({
       featured: Boolean(initial?.featured),
       published:
         initial?.published === undefined ? true : Boolean(initial.published),
+      purchasable:
+        initial?.purchasable === undefined ? true : Boolean(initial.purchasable),
     };
   });
 
@@ -277,6 +281,7 @@ export default function ProductForm({
       specs_json,
       featured: values.featured ? 1 : 0,
       published: values.published ? 1 : 0,
+      purchasable: values.purchasable ? 1 : 0,
     };
 
     const url = values.id
@@ -777,6 +782,15 @@ export default function ProductForm({
                 onChange={(e) => set("featured", e.target.checked)}
               />
               Featured
+            </label>
+            <label className="flex items-center gap-2 text-sm font-medium text-gray-800">
+              <input
+                type="checkbox"
+                className="size-4 accent-[#3c2412]"
+                checked={values.purchasable}
+                onChange={(e) => set("purchasable", e.target.checked)}
+              />
+              Show Add to cart / Buy now
             </label>
           </div>
         </div>

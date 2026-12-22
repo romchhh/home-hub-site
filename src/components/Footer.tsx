@@ -3,6 +3,7 @@ import type { Dictionary } from "@/dictionaries";
 import type { ContactInfo } from "@/lib/contactInfo";
 import type { Locale } from "@/lib/i18n";
 import { localePath } from "@/lib/i18n";
+import { commercePath } from "@/lib/routes";
 import { ContactInfoPanel } from "./ContactInfoPanel";
 import { Logo } from "./Logo";
 
@@ -18,11 +19,11 @@ const links = [
 ] as const;
 
 const legalLinks = [
-  { key: "privacy", path: "/integritetspolicy" },
-  { key: "terms", path: "/kopvillkor" },
-  { key: "shipping", path: "/leverans" },
-  { key: "returns", path: "/retur" },
-  { key: "cookies", path: "/cookies" },
+  { key: "privacy", route: "privacy" },
+  { key: "terms", route: "terms" },
+  { key: "shipping", route: "shipping" },
+  { key: "returns", route: "returns" },
+  { key: "cookies", route: "cookies" },
 ] as const;
 
 export function Footer({
@@ -73,8 +74,8 @@ export function Footer({
         <div className="footer-column footer-column--legal">
           <h2 className="footer-column-heading text-label">{f.legalHeading}</h2>
           <nav className="footer-nav" aria-label={f.legalHeading}>
-            {legalLinks.map(({ key, path }) => (
-              <Link key={key} href={localePath(locale, path)}>
+            {legalLinks.map(({ key, route }) => (
+              <Link key={key} href={localePath(locale, commercePath(locale, route))}>
                 {f[key]}
               </Link>
             ))}

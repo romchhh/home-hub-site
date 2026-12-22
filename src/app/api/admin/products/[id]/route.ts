@@ -60,11 +60,13 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
     const body = (await request.json()) as {
       published?: boolean | number;
       featured?: boolean | number;
+      purchasable?: boolean | number;
       priority?: number;
     };
     const patch: {
       published?: number;
       featured?: number;
+      purchasable?: number;
       priority?: number;
     } = {};
     if (body.published !== undefined) {
@@ -73,6 +75,10 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
     }
     if (body.featured !== undefined) {
       patch.featured = body.featured ? 1 : 0;
+    }
+    if (body.purchasable !== undefined) {
+      patch.purchasable =
+        body.purchasable === false || body.purchasable === 0 ? 0 : 1;
     }
     if (body.priority !== undefined) {
       patch.priority = Number(body.priority) || 0;

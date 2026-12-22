@@ -44,6 +44,8 @@ export type DoorModel = {
   detailBullets: DoorDetailBullet[];
   specs: { label: string; value: string }[];
   priceSek: number;
+  /** When false, hide Add to cart / Buy now even if a price is published. */
+  purchasable: boolean;
 };
 
 type Bilingual = [string, string];
@@ -1593,6 +1595,7 @@ function mapModel(m: (typeof raw)[number], locale: Locale): DoorModel {
     gallery: m.gallery,
     category: m.category,
     priceSek: 0,
+    purchasable: true,
     label: m.label[i],
     material: m.material[i],
     finish: m.finish[i],

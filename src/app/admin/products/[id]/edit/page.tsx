@@ -51,6 +51,7 @@ export default async function AdminEditProductPage({
           priority: product.priority,
           featured: Boolean(product.featured),
           published: Boolean(product.published),
+          purchasable: product.purchasable !== 0,
           colors_json: product.colors_json,
           detail_bullets_json: product.detail_bullets_json,
           specs_json: product.specs_json,

@@ -2,6 +2,7 @@ import type { Locale } from "@/lib/i18n";
 import { getDictionary } from "@/dictionaries";
 import { getContactInfo } from "@/lib/getContactInfo";
 import { getOfferCampaign } from "@/lib/getOfferCampaign";
+import { localizeAppPath } from "@/lib/routes";
 import { createPageMetadata } from "@/lib/seo/metadata";
 
 type SeoFields = {
@@ -25,7 +26,9 @@ export type SeoPageKey =
   | "terms"
   | "shipping"
   | "returns"
-  | "cookies";
+  | "cookies"
+  | "cart"
+  | "checkout";
 
 type Dict = ReturnType<typeof getDictionary>;
 
@@ -112,14 +115,26 @@ const seoCopy: Record<Exclude<SeoPageKey, "home">, (d: Dict, locale: Locale) => 
     description: d.legal.termsIntro,
   }),
   shipping: (d) => ({
-    path: "/leverans",
+    path: "/leveransvillkor",
     title: d.legal.shippingTitle,
     description: d.legal.shippingIntro,
   }),
   returns: (d) => ({
-    path: "/retur",
+    path: "/retur-och-angerratt",
     title: d.legal.returnsTitle,
     description: d.legal.returnsIntro,
+  }),
+  cart: (d) => ({
+    path: "/varukorg",
+    title: d.cart.title,
+    description: d.cart.lead,
+    noIndex: true,
+  }),
+  checkout: (d) => ({
+    path: "/kassa",
+    title: d.checkout.title,
+    description: d.checkout.lead,
+    noIndex: true,
   }),
   cookies: (d) => ({
     path: "/cookies",
@@ -141,7 +156,8 @@ export function getSeoForPage(locale: Locale, key: SeoPageKey): SeoFields {
       description: `${contact.tagline[locale]} ${dict.meta.description}`,
     };
   }
-  return seoCopy[key](dict, locale);
+  const seo = seoCopy[key](dict, locale);
+  return { ...seo, path: localizeAppPath(locale, seo.path) };
 }
 
 export function metadataForPage(locale: Locale, key: SeoPageKey) {

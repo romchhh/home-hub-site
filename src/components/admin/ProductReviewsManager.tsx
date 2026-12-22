@@ -50,13 +50,12 @@ export default function ProductReviewsManager({
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
     try {
       const res = await fetch(`/api/admin/products/${productId}/reviews`);
       if (!res.ok) throw new Error("Failed to load reviews");
       const data = (await res.json()) as Review[];
       setRows(Array.isArray(data) ? data : []);
+      setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load reviews");
     } finally {
@@ -65,8 +64,28 @@ export default function ProductReviewsManager({
   }, [productId]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+    void fetch(`/api/admin/products/${productId}/reviews`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Failed to load reviews");
+        return (await res.json()) as Review[];
+      })
+      .then((data) => {
+        if (cancelled) return;
+        setRows(Array.isArray(data) ? data : []);
+        setError("");
+      })
+      .catch((e: unknown) => {
+        if (cancelled) return;
+        setError(e instanceof Error ? e.message : "Failed to load reviews");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [productId]);
 
   function startEdit(row: Review) {
     setEditingId(row.id);

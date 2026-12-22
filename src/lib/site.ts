@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 import { defaultLocale, locales } from "@/lib/i18n";
+import { localizeAppPath } from "@/lib/routes";
 
 /** Public site origin without trailing slash. Set `NEXT_PUBLIC_SITE_URL` in production. */
 export function getSiteUrl(): string {
@@ -24,10 +25,13 @@ export function absoluteUrl(locale: Locale, path = ""): string {
 
 export function languageAlternates(path = ""): Record<string, string> {
   const languages: Record<string, string> = {
-    "x-default": absoluteUrl(defaultLocale, path),
+    "x-default": absoluteUrl(defaultLocale, localizeAppPath(defaultLocale, path)),
   };
   for (const locale of locales) {
-    languages[locale === "sv" ? "sv-SE" : "en"] = absoluteUrl(locale, path);
+    languages[locale === "sv" ? "sv-SE" : "en"] = absoluteUrl(
+      locale,
+      localizeAppPath(locale, path),
+    );
   }
   return languages;
 }
@@ -44,8 +48,8 @@ export const staticSeoPaths = [
   "/services",
   "/integritetspolicy",
   "/kopvillkor",
-  "/leverans",
-  "/retur",
+  "/leveransvillkor",
+  "/retur-och-angerratt",
   "/cookies",
   "/tack",
 ] as const;

@@ -23,6 +23,12 @@ export default function robots(): MetadataRoute.Robots {
           "/_next/",
           "/*/catalog/saved",
           "/catalog/saved",
+          "/*/varukorg",
+          "/*/cart",
+          "/*/kassa",
+          "/*/checkout",
+          "/*/orderbekraftelse",
+          "/*/order-confirmation",
         ],
       },
       {

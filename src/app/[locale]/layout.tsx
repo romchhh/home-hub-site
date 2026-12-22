@@ -2,13 +2,16 @@ import { JsonLd } from "@/components/JsonLd";
 import { LocaleHtmlLang } from "@/components/LocaleHtmlLang";
 import { ScrollToTopOnNavigate } from "@/components/ScrollToTopOnNavigate";
 import { notFound } from "next/navigation";
+import { CartDrawer } from "@/components/CartDrawer";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import { FloatingContactButton } from "@/components/FloatingContactButton";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { CartProvider } from "@/context/CartContext";
 import { RequestProvider } from "@/context/RequestContext";
 import { SavedItemsProvider } from "@/context/SavedItemsContext";
 import { getDictionary } from "@/dictionaries";
+import { getCheckoutSettings } from "@/lib/getCheckoutSettings";
 import { getContactInfo } from "@/lib/getContactInfo";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonLd";
 import { isLocale, locales, type Locale } from "@/lib/i18n";
@@ -33,25 +36,29 @@ export default async function LocaleLayout({
   const locale = localeParam as Locale;
   const dict = getDictionary(locale);
   const contact = getContactInfo();
+  const checkout = getCheckoutSettings();
 
   return (
     <RequestProvider dict={dict} messengers={contact.messengers}>
       <SavedItemsProvider>
-        <LocaleHtmlLang locale={locale} />
-        <ScrollToTopOnNavigate />
-        <JsonLd
-          data={[
-            organizationJsonLd(locale, dict.meta.description, contact),
-            websiteJsonLd(locale),
-          ]}
-        />
-        <Header locale={locale} dict={dict} />
-        <main lang={locale} className="page-gutter-x flex-1">
-          {children}
-        </main>
-        <Footer locale={locale} dict={dict} contact={contact} />
-        <FloatingContactButton locale={locale} dict={dict} />
-        <CookieConsentBanner locale={locale} dict={dict} />
+        <CartProvider cartEnabled={checkout.cartEnabled}>
+          <LocaleHtmlLang locale={locale} />
+          <ScrollToTopOnNavigate />
+          <JsonLd
+            data={[
+              organizationJsonLd(locale, dict.meta.description, contact),
+              websiteJsonLd(locale),
+            ]}
+          />
+          <Header locale={locale} dict={dict} />
+          <main lang={locale} className="page-gutter-x flex-1">
+            {children}
+          </main>
+          <Footer locale={locale} dict={dict} contact={contact} />
+          <FloatingContactButton locale={locale} dict={dict} />
+          <CookieConsentBanner locale={locale} dict={dict} />
+          <CartDrawer locale={locale} dict={dict} />
+        </CartProvider>
       </SavedItemsProvider>
     </RequestProvider>
   );

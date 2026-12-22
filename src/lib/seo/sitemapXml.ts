@@ -1,6 +1,7 @@
 import { getModels } from "@/lib/catalog";
 import { locales, type Locale } from "@/lib/i18n";
 import { absoluteMediaUrl } from "@/lib/seo/absoluteMedia";
+import { localizeAppPath } from "@/lib/routes";
 import { absoluteUrl, getSiteUrl, staticSeoPaths } from "@/lib/site";
 
 /** Public indexable paths — exclude personal/saved state pages. */
@@ -17,9 +18,9 @@ function escapeXml(value: string): string {
 
 function hreflangLinks(path: string): string {
   const links = [
-    { hreflang: "sv-SE", href: absoluteUrl("sv", path) },
-    { hreflang: "en", href: absoluteUrl("en", path) },
-    { hreflang: "x-default", href: absoluteUrl("sv", path) },
+    { hreflang: "sv-SE", href: absoluteUrl("sv", localizeAppPath("sv", path)) },
+    { hreflang: "en", href: absoluteUrl("en", localizeAppPath("en", path)) },
+    { hreflang: "x-default", href: absoluteUrl("sv", localizeAppPath("sv", path)) },
   ];
   return links
     .map(
@@ -90,7 +91,7 @@ export function buildPagesSitemapXml(): string {
     for (const path of indexableStaticPaths) {
       entries.push(
         urlEntry({
-          loc: absoluteUrl(locale as Locale, path),
+          loc: absoluteUrl(locale as Locale, localizeAppPath(locale as Locale, path)),
           path,
           lastmod,
           changefreq: path === "" ? "weekly" : "monthly",

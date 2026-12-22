@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { locales } from "@/lib/i18n";
+import { switchLocaleHref } from "@/lib/routes";
 
 export function LanguageMenu({
   locale,
@@ -20,8 +21,7 @@ export function LanguageMenu({
   const code = locale.toUpperCase();
 
   function switchLocale(target: Locale) {
-    const rest = pathname.replace(/^\/(sv|en)/, "") || "/";
-    return `/${target}${rest === "/" ? "" : rest}`;
+    return switchLocaleHref(pathname, target);
   }
 
   useEffect(() => {
