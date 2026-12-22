@@ -31,3 +31,28 @@ export function writeCookieConsent(value: CookieConsent) {
 export function analyticsAllowed(consent: CookieConsent | null): boolean {
   return consent === "all";
 }
+
+export const COOKIE_SETTINGS_EVENT = "homehub:cookie-settings";
+
+/** Reopens the banner. The current choice stays in force until a new one is made. */
+export function openCookieSettings() {
+  window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT));
+}
+
+export function isTrackingCookie(name: string): boolean {
+  return /^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/.test(name);
+}
+
+/** After a withdrawn consent: drop tracking cookies and reload, so loaded tags stop. */
+export function stopTracking() {
+  const host = window.location.hostname;
+  const domains = ["", host, `.${host}`, `.${host.split(".").slice(-2).join(".")}`];
+  for (const part of document.cookie.split(";")) {
+    const name = part.split("=")[0].trim();
+    if (!isTrackingCookie(name)) continue;
+    for (const domain of domains) {
+      document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ""}`;
+    }
+  }
+  window.location.reload();
+}

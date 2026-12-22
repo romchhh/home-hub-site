@@ -6,6 +6,7 @@ import { useCart } from "@/context/CartContext";
 import type { DoorModel } from "@/data/models";
 import type { Dictionary } from "@/dictionaries";
 import { localePath, type Locale } from "@/lib/i18n";
+import { trackMetaAddToCart } from "@/lib/metaPixel";
 import { commercePath } from "@/lib/routes";
 import { DoorRequestPill } from "./DoorRequestPill";
 import { Pill } from "./Pill";
@@ -49,6 +50,7 @@ export function ProductPurchaseActions({
       priceSek: model.priceSek,
       category: model.category,
     });
+    trackMetaAddToCart(model.slug, model.priceSek);
   }
 
   if (!purchasable) {

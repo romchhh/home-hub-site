@@ -2346,6 +2346,20 @@ p {
   padding-top: 1.15rem;
 }
 
+.site-footer .footer-cookie-settings {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.site-footer .footer-cookie-settings:hover {
+  color: var(--olive);
+}
+
 .site-footer .footer-bottom {
   margin-top: 2.25rem;
   display: flex;

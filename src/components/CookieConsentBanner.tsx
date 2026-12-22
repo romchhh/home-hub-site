@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/dictionaries";
 import {
   COOKIE_CONSENT_EVENT,
+  COOKIE_SETTINGS_EVENT,
   readCookieConsent,
+  stopTracking,
   writeCookieConsent,
   type CookieConsent,
 } from "@/lib/cookieConsent";
@@ -40,7 +42,14 @@ export function CookieConsentBanner({
     getConsentSnapshot,
     getServerConsentSnapshot,
   );
-  const visible = consent === null;
+  const [reopened, setReopened] = useState(false);
+  const visible = consent === null || reopened;
+
+  useEffect(() => {
+    const open = () => setReopened(true);
+    window.addEventListener(COOKIE_SETTINGS_EVENT, open);
+    return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, open);
+  }, []);
   const c = dict.cookieBanner;
 
   useEffect(() => {
@@ -49,7 +58,10 @@ export function CookieConsentBanner({
   }, [visible]);
 
   function choose(value: CookieConsent) {
+    const withdrawn = consent === "all" && value === "essential";
     writeCookieConsent(value);
+    setReopened(false);
+    if (withdrawn) stopTracking();
   }
 
   if (!visible) return null;

@@ -1,3 +1,4 @@
+import { trackMetaLead } from "@/lib/metaPixel";
 import { analyticsAllowed, readCookieConsent } from "@/lib/cookieConsent";
 
 /** Google Tag Manager container. */
@@ -63,6 +64,8 @@ export function trackLeadFormSubmit(details?: {
   phone?: string;
 }) {
   if (!analyticsAllowed(readCookieConsent())) return;
+
+  trackMetaLead();
 
   const email = details?.email?.trim().toLowerCase();
   const phone_number = details?.phone ? toE164Phone(details.phone) : undefined;

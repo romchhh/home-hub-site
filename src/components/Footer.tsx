@@ -4,6 +4,7 @@ import type { ContactInfo } from "@/lib/contactInfo";
 import type { Locale } from "@/lib/i18n";
 import { localePath } from "@/lib/i18n";
 import { commercePath } from "@/lib/routes";
+import { CookieSettingsButton } from "./CookieSettingsButton";
 import { ContactInfoPanel } from "./ContactInfoPanel";
 import { Logo } from "./Logo";
 
@@ -79,6 +80,7 @@ export function Footer({
                 {f[key]}
               </Link>
             ))}
+            <CookieSettingsButton label={f.cookieSettings} />
           </nav>
         </div>
       </div>

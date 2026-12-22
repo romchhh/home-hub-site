@@ -358,6 +358,7 @@ const sv = {
     shipping: "Leveransvillkor",
     returns: "Retur och ångerrätt",
     cookies: "Cookies",
+    cookieSettings: "Cookieinställningar",
   },
   legal: {
     privacyTitle: "Integritetspolicy",
@@ -586,7 +587,7 @@ const sv = {
       {
         title: "Analys- och marknadsföringscookies",
         paragraphs: [
-          "Om du accepterar alla cookies kan vi använda Google Analytics, Google Tag Manager, Google Ads och Meta Pixel (Facebook och Instagram) för att förstå trafik, användning och konverteringar (t.ex. skickade förfrågningar) och för att mäta och anpassa vår annonsering. Dessa cookies sätts först efter ditt samtycke och kan återkallas när som helst via cookievalet.",
+          "Om du accepterar alla cookies kan vi använda Google Analytics, Google Tag Manager, Google Ads och Meta Pixel (Facebook och Instagram) för att förstå trafik, användning och konverteringar (t.ex. skickade förfrågningar) och för att mäta och anpassa vår annonsering. Dessa cookies sätts först efter ditt samtycke och kan återkallas när som helst via Cookieinställningar längst ned på sidan.",
         ],
       },
       {
@@ -1037,6 +1038,7 @@ const en: Dictionary = {
     shipping: "Shipping terms",
     returns: "Returns and withdrawal",
     cookies: "Cookies",
+    cookieSettings: "Cookie settings",
   },
   legal: {
     privacyTitle: "Privacy policy",
@@ -1265,7 +1267,7 @@ const en: Dictionary = {
       {
         title: "Analytics and marketing cookies",
         paragraphs: [
-          "If you accept all cookies we may use Google Analytics, Google Tag Manager, Google Ads and Meta Pixel (Facebook and Instagram) to understand traffic, usage and conversions (e.g. submitted enquiries) and to measure and tailor our advertising. These cookies are set only after your consent and can be withdrawn at any time via the cookie choice.",
+          "If you accept all cookies we may use Google Analytics, Google Tag Manager, Google Ads and Meta Pixel (Facebook and Instagram) to understand traffic, usage and conversions (e.g. submitted enquiries) and to measure and tailor our advertising. These cookies are set only after your consent and can be withdrawn at any time via Cookie settings at the bottom of the page.",
         ],
       },
       {

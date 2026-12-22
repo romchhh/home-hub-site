@@ -1,4 +1,5 @@
 import { AttributionCapture } from "@/components/AttributionCapture";
+import { ContactClickTracker } from "@/components/ContactClickTracker";
 import { CampaignBanner } from "@/components/CampaignBanner";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
@@ -49,6 +50,7 @@ export default async function LocaleLayout({
         <CartProvider cartEnabled={checkout.cartEnabled}>
           <LocaleHtmlLang locale={locale} />
           <AttributionCapture />
+          <ContactClickTracker />
           <Suspense fallback={null}>
             <ScrollToTopOnNavigate />
           </Suspense>

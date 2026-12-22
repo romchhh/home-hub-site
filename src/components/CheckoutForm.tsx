@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext";
 import type { Dictionary } from "@/dictionaries";
 import type { PublicDeliveryOption } from "@/lib/checkoutSettings";
 import { formatDoorPrice } from "@/lib/formatPrice";
+import { trackMetaPurchase } from "@/lib/metaPixel";
 import { localePath, type Locale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/mediaUrl";
 import { commercePath, orderConfirmationPath } from "@/lib/routes";
@@ -90,11 +91,13 @@ export function CheckoutForm({
       const data = (await res.json().catch(() => ({}))) as {
         error?: string;
         orderNumber?: string;
+        totalSek?: number;
       };
       if (!res.ok || !data.orderNumber) {
         setError(data.error || c.error);
         return;
       }
+      trackMetaPurchase(items, data.totalSek ?? subtotal, data.orderNumber);
       clearCart();
       router.push(localePath(locale, orderConfirmationPath(locale, data.orderNumber)));
     } catch {
