@@ -65,23 +65,23 @@ export default function ProductReviewsManager({
 
   useEffect(() => {
     let cancelled = false;
-    void fetch(`/api/admin/products/${productId}/reviews`)
-      .then(async (res) => {
+    void (async () => {
+      try {
+        const res = await fetch(`/api/admin/products/${productId}/reviews`);
         if (!res.ok) throw new Error("Failed to load reviews");
-        return (await res.json()) as Review[];
-      })
-      .then((data) => {
-        if (cancelled) return;
-        setRows(Array.isArray(data) ? data : []);
-        setError("");
-      })
-      .catch((e: unknown) => {
-        if (cancelled) return;
-        setError(e instanceof Error ? e.message : "Failed to load reviews");
-      })
-      .finally(() => {
+        const data = (await res.json()) as Review[];
+        if (!cancelled) {
+          setRows(Array.isArray(data) ? data : []);
+          setError("");
+        }
+      } catch (e) {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : "Failed to load reviews");
+        }
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };

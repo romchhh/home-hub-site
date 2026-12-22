@@ -11,13 +11,21 @@ import {
 } from "@/lib/cookieConsent";
 import { localePath, type Locale } from "@/lib/i18n";
 
-function subscribeCookieConsent(onStoreChange: () => void) {
+function subscribe(onStoreChange: () => void) {
   window.addEventListener(COOKIE_CONSENT_EVENT, onStoreChange);
   window.addEventListener("storage", onStoreChange);
   return () => {
     window.removeEventListener(COOKIE_CONSENT_EVENT, onStoreChange);
     window.removeEventListener("storage", onStoreChange);
   };
+}
+
+function getConsentSnapshot() {
+  return readCookieConsent();
+}
+
+function getServerConsentSnapshot() {
+  return "pending" as const;
 }
 
 export function CookieConsentBanner({
@@ -28,9 +36,9 @@ export function CookieConsentBanner({
   dict: Dictionary;
 }) {
   const consent = useSyncExternalStore(
-    subscribeCookieConsent,
-    readCookieConsent,
-    () => "essential" as CookieConsent,
+    subscribe,
+    getConsentSnapshot,
+    getServerConsentSnapshot,
   );
   const visible = consent === null;
   const c = dict.cookieBanner;

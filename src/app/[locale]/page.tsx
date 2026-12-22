@@ -10,6 +10,7 @@ import { ServiceCard } from "@/components/ServiceCard";
 import { getDictionary } from "@/dictionaries";
 import { getCatalogCategories, getModels } from "@/lib/catalog";
 import { getContactInfo } from "@/lib/getContactInfo";
+import { getHomepageContent, getSeoPages } from "@/lib/getSiteContent";
 import { isLocale, localePath, type Locale } from "@/lib/i18n";
 import { generateLocalePageMetadata } from "@/lib/seo/generatePageMetadata";
 import { itemListJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
@@ -31,9 +32,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const dict = getDictionary(locale);
   const contact = getContactInfo();
   const h = dict.home;
+  const home = getHomepageContent(locale);
   const models = getModels(locale);
   const categories = getCatalogCategories(locale);
   const seo = getSeoForPage(locale, "home");
+  const seoOverride = getSeoPages().home;
+  const heroTitle = (locale === "en" ? seoOverride?.h1En : seoOverride?.h1Sv)?.trim();
   const featured = [...categories]
     .sort((a, b) => a.priority - b.priority)
     .flatMap((cat) => models.filter((m) => m.category === cat.slug).slice(0, 2));
@@ -61,9 +65,13 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <section className="hero site-section--flush">
         <div className="hero-copy">
           <div className="hero-copy-inner">
-            <SplitTitle as="h1" title={h.heroTitle} titleEm={h.heroTitleEm} />
-            <p className="hero-lead">{h.heroLead}</p>
-            <Pill href={localePath(locale, "/catalog")}>{h.heroCta}</Pill>
+            <SplitTitle
+              as="h1"
+              title={heroTitle || home.heroTitle}
+              titleEm={heroTitle ? "" : home.heroTitleEm}
+            />
+            <p className="hero-lead">{home.heroLead}</p>
+            <Pill href={localePath(locale, "/catalog")}>{home.heroCta}</Pill>
           </div>
         </div>
         <div className="hero-visual">
@@ -101,7 +109,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         />
       </section>
 
-      <HomeDetailBand dict={dict} />
+      <HomeDetailBand dict={dict} content={home} />
 
       <HomeIntroBlock title={h.introTitle} titleEm={h.introTitleEm} text={h.introText} />
 

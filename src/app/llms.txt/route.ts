@@ -1,19 +1,32 @@
-import { getAllModelSlugs } from "@/lib/catalog";
+import { getAllModelSlugs, getCatalogCategories } from "@/lib/catalog";
+import { categoryPublicPath } from "@/lib/categoryDefaults";
 import { getContactInfo } from "@/lib/getContactInfo";
+import { getCrawlFiles } from "@/lib/getSiteContent";
 import { locales } from "@/lib/i18n";
-import { absoluteUrl, getSiteUrl, siteName, staticSeoPaths } from "@/lib/site";
+import { absoluteUrl, getSiteUrl, schemaBrandName, staticSeoPaths } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export function GET() {
+  const override = getCrawlFiles().llmsTxt.trim();
+  if (override) {
+    return new Response(override, {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
+      },
+    });
+  }
+
   const base = getSiteUrl();
   const contact = getContactInfo();
   const modelSlugs = getAllModelSlugs();
+  const categories = getCatalogCategories("sv");
   const lines = [
-    `# ${siteName}`,
+    `# ${schemaBrandName}`,
     "",
-    `> ${siteName} is a 140 m² showroom in Stockholm, Sweden specialising in entrance doors, interior doors, concealed doors and parquet flooring.`,
-    "> Direct representation of selected manufacturers (incl. Danapris Doors). Languages: Swedish (default), English.",
+    `> ${schemaBrandName} is a 140 m² showroom in Stockholm, Sweden specialising in entrance doors, apartment doors, interior doors, concealed doors and parquet flooring.`,
+    "> Showroom in Sundbyberg. Languages: Swedish (default), English.",
     "",
     "## Canonical site",
     base,
@@ -41,11 +54,19 @@ export function GET() {
     "## Main pages",
     ...locales.flatMap((locale) =>
       staticSeoPaths
-        .filter((path) => path !== "/catalog/saved")
+        .filter((path) => path !== "/catalog/saved" && path !== "/tack")
         .map((path) => {
           const label = path === "" ? "Home" : path.slice(1);
           return `- ${label} (${locale}): ${absoluteUrl(locale, path)}`;
         }),
+    ),
+    "",
+    "## Categories",
+    ...locales.flatMap((locale) =>
+      categories.map(
+        (category) =>
+          `- ${category.slug} (${locale}): ${absoluteUrl(locale, categoryPublicPath(category.slug))}`,
+      ),
     ),
     "",
     "## Product models",

@@ -25,6 +25,20 @@ import {
   mergeOfferCampaignStored,
   type OfferCampaignStored,
 } from "@/lib/offerCampaign";
+import { categoryContentDefaults } from "@/lib/categoryDefaults";
+import {
+  mergeAnalyticsSettings,
+  mergeCrawlFiles,
+  mergeHomepageContentStored,
+  mergeSeoPages,
+  normalizeCampaigns,
+  type AnalyticsSettingsStored,
+  type CampaignBannerStored,
+  type CrawlFilesStored,
+  type HomepageContentStored,
+  type SeoPagesStored,
+} from "@/lib/siteContent";
+import type { InquiryAttribution } from "@/lib/attribution";
 
 const PRODUCT_SELECT = `SELECT p.*,
   c.slug AS category_slug,
@@ -49,38 +63,100 @@ export function getCategory(id: number): DbCategory | undefined {
     | undefined;
 }
 
-export function createCategory(data: {
+export type CategoryWrite = {
   slug: string;
   name_sv: string;
   name_en: string;
   priority?: number;
-}) {
+  description_sv?: string;
+  description_en?: string;
+  extra_sv?: string;
+  extra_en?: string;
+  h1_sv?: string;
+  h1_en?: string;
+  meta_title_sv?: string;
+  meta_title_en?: string;
+  meta_description_sv?: string;
+  meta_description_en?: string;
+  meta_keywords_sv?: string;
+  meta_keywords_en?: string;
+  og_image?: string;
+};
+
+export function createCategory(data: CategoryWrite) {
+  const defaults = categoryContentDefaults(data.slug);
   const result = getDb()
     .prepare(
-      `INSERT INTO categories (slug, name_sv, name_en, priority) VALUES (?, ?, ?, ?)`,
+      `INSERT INTO categories (
+        slug, name_sv, name_en, priority,
+        description_sv, description_en, extra_sv, extra_en,
+        h1_sv, h1_en, meta_title_sv, meta_title_en,
+        meta_description_sv, meta_description_en,
+        meta_keywords_sv, meta_keywords_en, og_image
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(data.slug, data.name_sv, data.name_en, data.priority ?? 0);
+    .run(
+      data.slug,
+      data.name_sv,
+      data.name_en,
+      data.priority ?? 0,
+      data.description_sv ?? defaults.description_sv,
+      data.description_en ?? defaults.description_en,
+      data.extra_sv ?? defaults.extra_sv,
+      data.extra_en ?? defaults.extra_en,
+      data.h1_sv ?? defaults.h1_sv,
+      data.h1_en ?? defaults.h1_en,
+      data.meta_title_sv ?? defaults.meta_title_sv,
+      data.meta_title_en ?? defaults.meta_title_en,
+      data.meta_description_sv ?? defaults.meta_description_sv,
+      data.meta_description_en ?? defaults.meta_description_en,
+      data.meta_keywords_sv ?? defaults.meta_keywords_sv,
+      data.meta_keywords_en ?? defaults.meta_keywords_en,
+      data.og_image ?? defaults.og_image,
+    );
   return Number(result.lastInsertRowid);
 }
 
-export function updateCategory(
-  id: number,
-  data: Partial<Pick<DbCategory, "slug" | "name_sv" | "name_en" | "priority">>,
-) {
+export function updateCategory(id: number, data: Partial<CategoryWrite>) {
   const current = getCategory(id);
   if (!current) return false;
   getDb()
     .prepare(
-      `UPDATE categories SET slug = ?, name_sv = ?, name_en = ?, priority = ? WHERE id = ?`,
+      `UPDATE categories SET
+        slug = ?, name_sv = ?, name_en = ?, priority = ?,
+        description_sv = ?, description_en = ?, extra_sv = ?, extra_en = ?,
+        h1_sv = ?, h1_en = ?, meta_title_sv = ?, meta_title_en = ?,
+        meta_description_sv = ?, meta_description_en = ?,
+        meta_keywords_sv = ?, meta_keywords_en = ?, og_image = ?
+      WHERE id = ?`,
     )
     .run(
       data.slug ?? current.slug,
       data.name_sv ?? current.name_sv,
       data.name_en ?? current.name_en,
       data.priority ?? current.priority,
+      data.description_sv ?? current.description_sv ?? "",
+      data.description_en ?? current.description_en ?? "",
+      data.extra_sv ?? current.extra_sv ?? "",
+      data.extra_en ?? current.extra_en ?? "",
+      data.h1_sv ?? current.h1_sv ?? "",
+      data.h1_en ?? current.h1_en ?? "",
+      data.meta_title_sv ?? current.meta_title_sv ?? "",
+      data.meta_title_en ?? current.meta_title_en ?? "",
+      data.meta_description_sv ?? current.meta_description_sv ?? "",
+      data.meta_description_en ?? current.meta_description_en ?? "",
+      data.meta_keywords_sv ?? current.meta_keywords_sv ?? "",
+      data.meta_keywords_en ?? current.meta_keywords_en ?? "",
+      data.og_image ?? current.og_image ?? "",
       id,
     );
   return true;
+}
+
+export function getCategoryBySlug(slug: string): DbCategory | undefined {
+  return getDb().prepare("SELECT * FROM categories WHERE slug = ?").get(slug) as
+    | DbCategory
+    | undefined;
 }
 
 export function deleteCategory(id: number) {
@@ -250,6 +326,16 @@ export type ProductInput = {
   published: number;
   purchasable: number;
   priority: number;
+  availability: string;
+  meta_title_sv: string;
+  meta_title_en: string;
+  meta_description_sv: string;
+  meta_description_en: string;
+  meta_keywords_sv: string;
+  meta_keywords_en: string;
+  og_image: string;
+  h1_sv: string;
+  h1_en: string;
 };
 
 export function createProduct(data: ProductInput) {
@@ -265,14 +351,18 @@ export function createProduct(data: ProductInput) {
         finish_sv, finish_en, hardware_sv, hardware_en,
         colors_json, description_sv, description_en,
         detail_intro_sv, detail_intro_en, detail_bullets_json, specs_json,
-        price_sek, featured, published, purchasable, priority
+        price_sek, featured, published, purchasable, priority, availability,
+        meta_title_sv, meta_title_en, meta_description_sv, meta_description_en,
+        meta_keywords_sv, meta_keywords_en, og_image, h1_sv, h1_en
       ) VALUES (
         @slug, @name, @category_id, @subcategory_id, @image, @gallery_json,
         @label_sv, @label_en, @material_sv, @material_en,
         @finish_sv, @finish_en, @hardware_sv, @hardware_en,
         @colors_json, @description_sv, @description_en,
         @detail_intro_sv, @detail_intro_en, @detail_bullets_json, @specs_json,
-        @price_sek, @featured, @published, @purchasable, @priority
+        @price_sek, @featured, @published, @purchasable, @priority, @availability,
+        @meta_title_sv, @meta_title_en, @meta_description_sv, @meta_description_en,
+        @meta_keywords_sv, @meta_keywords_en, @og_image, @h1_sv, @h1_en
       )`,
     )
     .run(payload);
@@ -298,7 +388,11 @@ export function updateProduct(id: number, data: ProductInput) {
         description_en = @description_en, detail_intro_sv = @detail_intro_sv,
         detail_intro_en = @detail_intro_en, detail_bullets_json = @detail_bullets_json,
         specs_json = @specs_json, price_sek = @price_sek, featured = @featured,
-        published = @published, purchasable = @purchasable, priority = @priority,
+        published = @published, purchasable = @purchasable, priority = @priority, availability = @availability,
+        meta_title_sv = @meta_title_sv, meta_title_en = @meta_title_en,
+        meta_description_sv = @meta_description_sv, meta_description_en = @meta_description_en,
+        meta_keywords_sv = @meta_keywords_sv, meta_keywords_en = @meta_keywords_en,
+        og_image = @og_image, h1_sv = @h1_sv, h1_en = @h1_en,
         updated_at = datetime('now')
       WHERE id = @id`,
     )
@@ -344,17 +438,22 @@ export function getInquiry(id: number): DbInquiry | undefined {
     | undefined;
 }
 
-export function createInquiry(data: {
-  name: string;
-  phone?: string;
-  email?: string;
-  model?: string;
-  source?: string;
-  message?: string;
-}) {
+export function createInquiry(
+  data: {
+    name: string;
+    phone?: string;
+    email?: string;
+    model?: string;
+    source?: string;
+    message?: string;
+  } & Partial<InquiryAttribution>,
+) {
   const result = getDb()
     .prepare(
-      `INSERT INTO inquiries (name, phone, email, model, source, message) VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO inquiries (
+        name, phone, email, model, source, message,
+        utm_source, utm_medium, utm_campaign, utm_term, utm_content, gclid, page_url
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       data.name,
@@ -363,6 +462,13 @@ export function createInquiry(data: {
       data.model ?? "",
       data.source ?? "",
       data.message ?? "",
+      data.utm_source ?? "",
+      data.utm_medium ?? "",
+      data.utm_campaign ?? "",
+      data.utm_term ?? "",
+      data.utm_content ?? "",
+      data.gclid ?? "",
+      data.page_url ?? "",
     );
   return Number(result.lastInsertRowid);
 }
@@ -383,6 +489,11 @@ export const SETTING_INQUIRY_TO_EMAILS = "inquiry_to_emails";
 export const SETTING_CONTACT_INFO = "contact_info";
 export const SETTING_OFFER_CAMPAIGN = "offer_campaign";
 export const SETTING_CHECKOUT = "checkout_settings";
+export const SETTING_HOMEPAGE_CONTENT = "homepage_content";
+export const SETTING_CAMPAIGNS = "campaign_banners";
+export const SETTING_ANALYTICS = "analytics";
+export const SETTING_SEO_PAGES = "seo_pages";
+export const SETTING_CRAWL_FILES = "crawl_files";
 
 function getSetting(key: string): string {
   const row = getDb()
@@ -579,6 +690,70 @@ export function updateOrderStatus(
     )
     .run(status, id);
   return getOrder(id);
+}
+
+function readJsonSetting<T>(key: string, fallback: T, merge: (value: unknown) => T): T {
+  const raw = getSetting(key);
+  if (!raw.trim()) return fallback;
+  try {
+    return merge(JSON.parse(raw));
+  } catch {
+    return fallback;
+  }
+}
+
+export function getHomepageContentStored(): HomepageContentStored {
+  return readJsonSetting(
+    SETTING_HOMEPAGE_CONTENT,
+    mergeHomepageContentStored(),
+    (value) => mergeHomepageContentStored(value as Partial<HomepageContentStored>),
+  );
+}
+
+export function setHomepageContentStored(stored: HomepageContentStored) {
+  setSetting(SETTING_HOMEPAGE_CONTENT, JSON.stringify(mergeHomepageContentStored(stored)));
+}
+
+export function getCampaignsStored(): CampaignBannerStored[] {
+  return readJsonSetting(SETTING_CAMPAIGNS, [], (value) =>
+    normalizeCampaigns(value as CampaignBannerStored[]),
+  );
+}
+
+export function setCampaignsStored(stored: CampaignBannerStored[]) {
+  setSetting(SETTING_CAMPAIGNS, JSON.stringify(normalizeCampaigns(stored)));
+}
+
+export function getAnalyticsSettingsStored(): AnalyticsSettingsStored {
+  return readJsonSetting(
+    SETTING_ANALYTICS,
+    mergeAnalyticsSettings(),
+    (value) => mergeAnalyticsSettings(value as Partial<AnalyticsSettingsStored>),
+  );
+}
+
+export function setAnalyticsSettingsStored(stored: AnalyticsSettingsStored) {
+  setSetting(SETTING_ANALYTICS, JSON.stringify(mergeAnalyticsSettings(stored)));
+}
+
+export function getSeoPagesStored(): SeoPagesStored {
+  return readJsonSetting(SETTING_SEO_PAGES, mergeSeoPages(), (value) =>
+    mergeSeoPages(value as SeoPagesStored),
+  );
+}
+
+export function setSeoPagesStored(stored: SeoPagesStored) {
+  setSetting(SETTING_SEO_PAGES, JSON.stringify(mergeSeoPages(stored)));
+}
+
+export function getCrawlFilesStored(): CrawlFilesStored {
+  return readJsonSetting(SETTING_CRAWL_FILES, mergeCrawlFiles(), (value) =>
+    mergeCrawlFiles(value as Partial<CrawlFilesStored>),
+  );
+}
+
+export function setCrawlFilesStored(stored: CrawlFilesStored) {
+  setSetting(SETTING_CRAWL_FILES, JSON.stringify(mergeCrawlFiles(stored)));
 }
 
 export type ProductReviewInput = {

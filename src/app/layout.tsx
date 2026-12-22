@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Geist } from "next/font/google";
 import { ConsentDefaults } from "@/components/ConsentDefaults";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { GoogleTagManager } from "@/components/GoogleTagManager";
+import { MetaPixel } from "@/components/MetaPixel";
+import { getAnalyticsSettings } from "@/lib/getSiteContent";
 import { getSiteUrl, siteName } from "@/lib/site";
 import "./globals.css";
 
@@ -55,14 +58,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  // Default lang=sv; locale layout sets the real language via LocaleHtmlLang (keeps SSG).
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const headerList = await headers();
+  const locale = headerList.get("x-hh-locale");
+  const lang = locale === "en" ? "en-GB" : "sv-SE";
+  const analytics = getAnalyticsSettings();
   return (
-    <html lang="sv" className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang={lang} className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">{children}</body>
       <ConsentDefaults />
-      <GoogleTagManager />
-      <GoogleAnalytics />
+      <GoogleTagManager gtmId={analytics.gtmId} adsId={analytics.googleAdsId} />
+      <GoogleAnalytics gaId={analytics.ga4Id} />
+      <MetaPixel pixelId={analytics.metaPixelId} />
     </html>
   );
 }

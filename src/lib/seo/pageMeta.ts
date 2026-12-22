@@ -3,6 +3,7 @@ import { getDictionary } from "@/dictionaries";
 import { getContactInfo } from "@/lib/getContactInfo";
 import { getOfferCampaign } from "@/lib/getOfferCampaign";
 import { localizeAppPath } from "@/lib/routes";
+import { getSeoPages } from "@/lib/getSiteContent";
 import { createPageMetadata } from "@/lib/seo/metadata";
 
 type SeoFields = {
@@ -145,22 +146,56 @@ const seoCopy: Record<Exclude<SeoPageKey, "home">, (d: Dict, locale: Locale) => 
 
 export function getSeoForPage(locale: Locale, key: SeoPageKey): SeoFields {
   const dict = getDictionary(locale);
-  if (key === "home") {
-    const contact = getContactInfo();
+  const base =
+    key === "home"
+      ? (() => {
+          const contact = getContactInfo();
+          return {
+            path: "",
+            title:
+              locale === "sv"
+                ? "Innerdörrar, dolda dörrar och golv i Stockholm"
+                : "Interior doors, hidden doors and flooring in Stockholm",
+            description: `${contact.tagline[locale]} ${dict.meta.description}`,
+          };
+        })()
+      : (() => {
+          const seo = seoCopy[key](dict, locale);
+          return { ...seo, path: localizeAppPath(locale, seo.path) };
+        })();
+
+  if (key === "catalogSaved") return base;
+
+  try {
+    const override = getSeoPages()[key];
+    if (!override) return base;
+    const title = (locale === "en" ? override.titleEn : override.titleSv).trim();
+    const description = (
+      locale === "en" ? override.descriptionEn : override.descriptionSv
+    ).trim();
     return {
-      path: "",
-      title:
-        locale === "sv"
-          ? "Innerdörrar, dolda dörrar och golv i Stockholm"
-          : "Interior doors, hidden doors and flooring in Stockholm",
-      description: `${contact.tagline[locale]} ${dict.meta.description}`,
+      ...base,
+      title: title || base.title,
+      description: description || base.description,
     };
+  } catch {
+    return base;
   }
-  const seo = seoCopy[key](dict, locale);
-  return { ...seo, path: localizeAppPath(locale, seo.path) };
 }
 
 export function metadataForPage(locale: Locale, key: SeoPageKey) {
   const seo = getSeoForPage(locale, key);
-  return createPageMetadata({ locale, ...seo });
+  let keywords: string[] | undefined;
+  let image: string | undefined;
+  try {
+    const override = getSeoPages()[key];
+    const raw = locale === "en" ? override?.keywordsEn : override?.keywordsSv;
+    if (raw?.trim()) {
+      keywords = raw.split(",").map((k) => k.trim()).filter(Boolean);
+    }
+    if (override?.ogImage?.trim()) image = override.ogImage.trim();
+  } catch {
+    // defaults
+  }
+  return createPageMetadata({ locale, ...seo, keywords, image });
 }

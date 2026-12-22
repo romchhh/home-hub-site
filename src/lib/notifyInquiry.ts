@@ -7,6 +7,13 @@ export type InquiryPayload = {
   model?: string;
   source?: string;
   message?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  gclid?: string;
+  page_url?: string;
 };
 
 /** Normalize EMAIL_FROM to `Name <email@domain>` when only an address is set. */
@@ -58,6 +65,13 @@ export async function sendInquiryEmail(
     `Email: ${payload.email?.trim() || "—"}`,
     `Door / interest: ${payload.model?.trim() || "—"}`,
     `Opened from: ${payload.source?.trim() || "—"}`,
+    `Page: ${payload.page_url?.trim() || "—"}`,
+    `UTM source: ${payload.utm_source?.trim() || "—"}`,
+    `UTM medium: ${payload.utm_medium?.trim() || "—"}`,
+    `UTM campaign: ${payload.utm_campaign?.trim() || "—"}`,
+    `UTM term: ${payload.utm_term?.trim() || "—"}`,
+    `UTM content: ${payload.utm_content?.trim() || "—"}`,
+    `gclid: ${payload.gclid?.trim() || "—"}`,
   ];
   if (payload.message?.trim()) {
     lines.push("", "Message:", payload.message.trim());

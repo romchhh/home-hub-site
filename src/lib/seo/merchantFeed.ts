@@ -10,3 +10,10 @@ export function merchantShippingPriceSek(): number {
   const n = MERCHANT_SHIPPING_PRICE_SEK;
   return Number.isFinite(n) && n >= 0 ? n : 0;
 }
+
+/** Neutral made-to-order line — no promised delivery month. */
+export function merchantAvailabilityLabel(locale: "sv" | "en"): string {
+  return locale === "sv"
+    ? "Tillverkas på beställning – leveranstid bekräftas i offert vid beställning."
+    : "Made to order – delivery time is confirmed in the quote upon ordering.";
+}
