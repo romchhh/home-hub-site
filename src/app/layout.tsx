@@ -4,6 +4,7 @@ import { Geist } from "next/font/google";
 import { ConsentDefaults } from "@/components/ConsentDefaults";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { GoogleTagManager } from "@/components/GoogleTagManager";
+import { HistoryMarker } from "@/components/HistoryMarker";
 import { MetaPixel } from "@/components/MetaPixel";
 import { getAnalyticsSettings } from "@/lib/getSiteContent";
 import { getSiteUrl, siteName } from "@/lib/site";
@@ -66,6 +67,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={lang} className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">{children}</body>
+      <HistoryMarker />
       <ConsentDefaults />
       <GoogleTagManager gtmId={analytics.gtmId} adsId={analytics.googleAdsId} />
       <GoogleAnalytics gaId={analytics.ga4Id} />

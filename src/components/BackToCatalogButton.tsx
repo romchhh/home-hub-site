@@ -1,29 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { localePath, type Locale } from "@/lib/i18n";
+import { getOpenedFrom, requestScrollRestore, routeKeyOf } from "@/lib/scrollMemory";
 
 const RETURN_KEY = "hh-catalog-return";
 
-export function rememberCatalogReturn(url: string, productSlug?: string) {
+/** Remembers the list a door was opened from. Doors opened from another door keep the list. */
+export function rememberCatalogReturn() {
+  const { pathname, search } = window.location;
+  if (/\/catalog\/(?!saved$)[^/]+$/.test(pathname)) return;
   try {
-    sessionStorage.setItem(
-      RETURN_KEY,
-      JSON.stringify({ url, productSlug: productSlug || "", at: Date.now() }),
-    );
+    sessionStorage.setItem(RETURN_KEY, JSON.stringify({ url: `${pathname}${search}` }));
   } catch {
     // private mode
   }
 }
 
-export function readCatalogReturn(): { url: string; productSlug: string } | null {
+function readCatalogReturn(): string | null {
   try {
     const raw = sessionStorage.getItem(RETURN_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { url?: string; productSlug?: string };
-    if (!parsed.url) return null;
-    return { url: parsed.url, productSlug: parsed.productSlug || "" };
+    return raw ? ((JSON.parse(raw) as { url?: string }).url ?? null) : null;
   } catch {
     return null;
   }
@@ -39,22 +37,23 @@ export function BackToCatalogButton({
   fallbackHref: string;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
 
   function onClick(e: React.MouseEvent<HTMLAnchorElement>) {
-    const stored = readCatalogReturn();
-    const sameOriginReferrer =
-      typeof document !== "undefined" &&
-      document.referrer.startsWith(window.location.origin) &&
-      /\/(catalog|kategori)\b/.test(document.referrer);
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const url = readCatalogReturn();
+    // After a language switch the saved list is in the other language.
+    if (!url || url.split(/[/?]/)[1] !== pathname.split("/")[1]) return;
 
-    if (stored?.url || sameOriginReferrer) {
-      e.preventDefault();
-      if (window.history.length > 1) {
-        router.back();
-        return;
-      }
-      router.push(stored?.url || fallbackHref);
+    e.preventDefault();
+    const [path, search = ""] = url.split("?");
+    const key = routeKeyOf(path, search);
+    if (getOpenedFrom() === key) {
+      router.back();
+      return;
     }
+    requestScrollRestore(key);
+    router.push(url, { scroll: false });
   }
 
   return (

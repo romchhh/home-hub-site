@@ -83,10 +83,7 @@ export function ProductCard({
                 return;
               }
             }
-            rememberCatalogReturn(
-              `${window.location.pathname}${window.location.search}`,
-              model.slug,
-            );
+            rememberCatalogReturn();
           }}
         >
           {model.gallery.map((key, index) => (
@@ -163,12 +160,7 @@ export function ProductCard({
       <Link
         href={href}
         className="product-meta product-card-link"
-        onClick={() =>
-          rememberCatalogReturn(
-            `${window.location.pathname}${window.location.search}`,
-            model.slug,
-          )
-        }
+        onClick={rememberCatalogReturn}
       >
         <div className="top flex items-center justify-between gap-1">
           <h3 className="product-title">{model.name}</h3>

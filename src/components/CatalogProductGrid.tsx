@@ -25,7 +25,6 @@ import {
   type CatalogSort,
 } from "@/lib/catalogQuery";
 import { localePath, type Locale } from "@/lib/i18n";
-import { readCatalogReturn } from "./BackToCatalogButton";
 import {
   CategoryJumpBar,
   readCategoryJumpHeaderOffset,
@@ -200,24 +199,6 @@ export function CatalogProductGrid({
     },
     [lockedCategory, pathname, priceBounds, router],
   );
-
-  useEffect(() => {
-    const restore = () => {
-      const stored = readCatalogReturn();
-      const slug = stored?.productSlug;
-      if (!slug) return;
-      const card = document.getElementById(`product-${slug}`);
-      if (card) {
-        card.scrollIntoView({ block: "center" });
-      }
-    };
-    restore();
-    const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) restore();
-    };
-    window.addEventListener("pageshow", onPageShow);
-    return () => window.removeEventListener("pageshow", onPageShow);
-  }, [visible.length]);
 
   const activeFilterCount = countActiveCatalogFilters(appliedFilters, priceBounds);
   const hasActiveQuery = searchQuery.trim().length > 0 || activeFilterCount > 0;
