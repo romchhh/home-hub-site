@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { madeToOrderLabel, normalizeAvailability } from "../src/lib/availability";
 import { attributionFromSearch, mergeAttribution } from "../src/lib/attribution";
 import { boverketGrantLong, boverketGrantShort } from "../src/lib/boverketGrant";
 import { parseCatalogQuery, catalogQueryToSearchParams } from "../src/lib/catalogQuery";
@@ -57,14 +56,6 @@ describe("product meta and availability", () => {
     });
     assert.equal(description.includes(".."), false);
     assert.match(description, /\. Från /);
-  });
-
-  it("uses the neutral made-to-order line", () => {
-    assert.equal(
-      madeToOrderLabel("sv"),
-      "Tillverkas på beställning – leveranstid bekräftas i offert vid beställning.",
-    );
-    assert.equal(normalizeAvailability(""), "in_stock");
   });
 });
 

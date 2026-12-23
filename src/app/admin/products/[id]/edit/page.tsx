@@ -52,7 +52,7 @@ export default async function AdminEditProductPage({
           featured: Boolean(product.featured),
           published: Boolean(product.published),
           purchasable: product.purchasable !== 0,
-          availability: product.availability || "in_stock",
+          availability: product.availability || "backorder",
           meta_title_sv: product.meta_title_sv || "",
           meta_title_en: product.meta_title_en || "",
           meta_description_sv: product.meta_description_sv || "",

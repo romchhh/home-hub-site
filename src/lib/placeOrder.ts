@@ -4,6 +4,7 @@ import { randomBytes } from "crypto";
 import { getModelBySlug } from "@/lib/catalog";
 import {
   defaultDeliveryMethod,
+  deliveryForPostalCode,
   publicDeliveryOptions,
   type DeliveryMethodId,
 } from "@/lib/checkoutSettings";
@@ -123,7 +124,8 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
   const fallback = defaultDeliveryMethod(options);
   const deliveryMethod =
     options.some((option) => option.id === requested) ? requested : fallback;
-  const selected = options.find((option) => option.id === deliveryMethod);
+  const chosen = options.find((option) => option.id === deliveryMethod);
+  const selected = chosen && deliveryForPostalCode(chosen, customer.postalCode);
   if (!selected) {
     return {
       ok: false,

@@ -1609,7 +1609,7 @@ function mapModel(m: (typeof raw)[number], locale: Locale): DoorModel {
     category: m.category,
     priceSek: 0,
     purchasable: true,
-    availability: "in_stock",
+    availability: "backorder",
     label: m.label[i],
     material: m.material[i],
     finish: m.finish[i],

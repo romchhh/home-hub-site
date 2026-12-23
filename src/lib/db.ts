@@ -217,6 +217,22 @@ function migrate(database: SqliteDb) {
   backfillCategoryContent(database);
   sanitizeStoredPublicCopy(database);
   migrateLegacyOpeningHours(database);
+  migrateMadeToOrder(database);
+}
+
+/**
+ * "in_stock" used to be the default for every product although doors are made to
+ * order. Runs once, so a product later marked as in stock stays that way.
+ */
+function migrateMadeToOrder(database: SqliteDb) {
+  const key = "migration_made_to_order";
+  database.transaction(() => {
+    if (database.prepare("SELECT 1 FROM site_settings WHERE key = ?").get(key)) return;
+    database
+      .prepare("UPDATE products SET availability = 'backorder' WHERE availability = 'in_stock'")
+      .run();
+    database.prepare("INSERT INTO site_settings (key, value) VALUES (?, 'done')").run(key);
+  })();
 }
 
 function ensureColumn(

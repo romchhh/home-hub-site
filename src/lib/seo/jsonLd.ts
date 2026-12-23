@@ -5,7 +5,13 @@ import { orgNrDigits } from "@/lib/contactInfo";
 import type { Locale } from "@/lib/i18n";
 import type { ProductReview } from "@/lib/productReviewTypes";
 import { absoluteMediaUrl } from "@/lib/seo/absoluteMedia";
-import { merchantShippingPriceSek } from "@/lib/seo/merchantFeed";
+import {
+  HANDLING_DAYS_MAX,
+  HANDLING_DAYS_MIN,
+  TRANSIT_DAYS_MAX,
+  TRANSIT_DAYS_MIN,
+} from "@/lib/leadTime";
+import { MERCHANT_SHIPPING_COUNTRY } from "@/lib/seo/merchantFeed";
 import { absoluteUrl, getSiteUrl, schemaBrandName } from "@/lib/site";
 import { openingHoursFromContact } from "@/lib/openingHours";
 import {
@@ -121,10 +127,33 @@ export function breadcrumbJsonLd(
   };
 }
 
+function shippingDetailsJsonLd(priceSek: number) {
+  const days = (minValue: number, maxValue: number) => ({
+    "@type": "QuantitativeValue",
+    minValue,
+    maxValue,
+    unitCode: "DAY",
+  });
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: priceSek, currency: "SEK" },
+    shippingDestination: {
+      "@type": "DefinedRegion",
+      addressCountry: MERCHANT_SHIPPING_COUNTRY,
+    },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: days(HANDLING_DAYS_MIN, HANDLING_DAYS_MAX),
+      transitTime: days(TRANSIT_DAYS_MIN, TRANSIT_DAYS_MAX),
+    },
+  };
+}
+
 export function productJsonLd(
   locale: Locale,
   model: DoorModel,
   reviews: ProductReview[] = [],
+  shippingPriceSek: number | null = null,
 ) {
   const productUrl = absoluteUrl(locale, `/catalog/${model.slug}`);
   const images = [...new Set([model.image, ...model.gallery].filter(Boolean))].map(
@@ -188,18 +217,7 @@ export function productJsonLd(
             availability: schemaAvailability(normalizeAvailability(model.availability)),
             itemCondition: "https://schema.org/NewCondition",
             seller: { "@id": `${siteUrl()}/#organization` },
-            shippingDetails: {
-              "@type": "OfferShippingDetails",
-              shippingRate: {
-                "@type": "MonetaryAmount",
-                value: merchantShippingPriceSek(),
-                currency: "SEK",
-              },
-              shippingDestination: {
-                "@type": "DefinedRegion",
-                addressCountry: "SE",
-              },
-            },
+            ...(shippingPriceSek === null ? {} : { shippingDetails: shippingDetailsJsonLd(shippingPriceSek) }),
           },
         }
       : {}),

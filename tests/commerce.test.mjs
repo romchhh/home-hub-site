@@ -33,10 +33,3 @@ test("commerce paths switch between Swedish and English URLs", () => {
   assert.equal(localizeAppPath("en", "/retur-och-angerratt"), "/returns");
   assert.equal(localizeAppPath("sv", "/returns"), "/retur-och-angerratt");
 });
-
-test("default pickup remains free showroom collection", () => {
-  const pickupPriceSek = 0;
-  const deliveryPriceSek = null;
-  assert.equal(pickupPriceSek, 0);
-  assert.equal(deliveryPriceSek, null);
-});

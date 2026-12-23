@@ -9,10 +9,12 @@ import {
   getModels,
   getRelatedModels,
 } from "@/lib/catalog";
+import { availabilityLabel, normalizeAvailability } from "@/lib/availability";
 import { getCheckoutSettings } from "@/lib/getCheckoutSettings";
 import { categoryPublicPath } from "@/lib/categoryDefaults";
 import { buildProductMetaDescription } from "@/lib/productMeta";
 import { getPublishedProductReviews } from "@/lib/productReviews";
+import { merchantShippingPriceSek } from "@/lib/seo/merchantFeed";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/jsonLd";
 import { isLocale, locales, type Locale } from "@/lib/i18n";
@@ -83,7 +85,7 @@ export default async function DoorPage({
     <>
       <JsonLd
         data={[
-          productJsonLd(locale, model, reviews),
+          productJsonLd(locale, model, reviews, merchantShippingPriceSek(checkout)),
           breadcrumbJsonLd(locale, [
             { name: dict.nav.home, path: "" },
             { name: dict.catalog.breadcrumb, path: "/catalog" },
@@ -101,6 +103,10 @@ export default async function DoorPage({
           catalogModels={all}
           reviews={reviews}
           cartEnabled={checkout.cartEnabled}
+          availabilityNote={availabilityLabel(
+            normalizeAvailability(model.availability),
+            locale,
+          )}
         />
       </section>
       <ContactSection dict={dict} />
