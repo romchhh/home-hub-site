@@ -11,6 +11,9 @@ import { localePath, type Locale } from "@/lib/i18n";
 import { pickGalleryAlt } from "@/lib/imageAlt";
 import { mediaUrl } from "@/lib/mediaUrl";
 import type { ProductReview } from "@/lib/productReviewTypes";
+import { categoryPublicPath } from "@/lib/categoryDefaults";
+import { BackToCatalogButton } from "./BackToCatalogButton";
+import { BoverketGrantBlock } from "./BoverketGrantBlock";
 import { DoorRequestPill } from "./DoorRequestPill";
 import { PhotoGalleryModal } from "./PhotoGalleryModal";
 import { ProductCard } from "./ProductCard";
@@ -46,6 +49,7 @@ export function DoorDetailView({
   const [galleryOpen, setGalleryOpen] = useState(false);
   const heroGalleryRef = useRef<HTMLDivElement>(null);
   const thumbTrackRef = useRef<HTMLDivElement>(null);
+  const programmaticScrollRef = useRef(false);
 
   if (model.slug !== gallerySlug) {
     setGallerySlug(model.slug);
@@ -63,10 +67,29 @@ export function DoorDetailView({
 
   useDoorGalleryScroll(heroGalleryRef, thumbTrackRef, activeImage, gallery.length, model.slug);
 
+  function slideWidth(el: HTMLDivElement) {
+    const slide = el.querySelector<HTMLElement>(".door-hero-slide");
+    return slide?.offsetWidth || el.clientWidth || 1;
+  }
+
+  function goToImage(index: number) {
+    const next = Math.max(0, Math.min(gallery.length - 1, index));
+    programmaticScrollRef.current = true;
+    setActiveImage(next);
+    const el = heroGalleryRef.current;
+    if (el) {
+      el.scrollTo({ left: next * slideWidth(el), behavior: "auto" });
+    }
+    window.setTimeout(() => {
+      programmaticScrollRef.current = false;
+    }, 80);
+  }
+
   function handleHeroScroll() {
+    if (programmaticScrollRef.current) return;
     const el = heroGalleryRef.current;
     if (!el || el.clientWidth === 0) return;
-    const index = Math.round(el.scrollLeft / el.clientWidth);
+    const index = Math.round(el.scrollLeft / slideWidth(el));
     if (index !== activeImage && index >= 0 && index < gallery.length) {
       setActiveImage(index);
     }
@@ -96,40 +119,76 @@ export function DoorDetailView({
     { id: "reviews", label: d.tabs.reviews },
   ];
 
+  const categoryHref = localePath(locale, categoryPublicPath(model.category));
+  const categoryLabel = model.subcategory?.name
+    ? `${model.label}`
+    : model.label;
+
   return (
     <div className="door-page">
+      <BackToCatalogButton
+        locale={locale}
+        label={d.backToCatalog}
+        fallbackHref={categoryHref}
+      />
       <nav className="door-breadcrumb text-label text-muted" aria-label="Breadcrumb">
         <Link href={localePath(locale, "/")}>{dict.nav.home}</Link>
         <span aria-hidden> / </span>
         <Link href={localePath(locale, "/catalog")}>{c.breadcrumb}</Link>
         <span aria-hidden> / </span>
-        <span>{model.name}</span>
+        <Link href={categoryHref}>{categoryLabel}</Link>
+        <span aria-hidden> / </span>
+        <span>{model.h1 || model.name}</span>
       </nav>
 
       <div className="door-hero">
         <div className="door-hero-media">
-          <div
-            ref={heroGalleryRef}
-            className="door-hero-main door-hero-gallery"
-            onScroll={handleHeroScroll}
-          >
-            {gallery.map((key, index) => (
-              <div key={`${key}-${index}`} className="door-hero-slide">
-                <Image
-                  src={mediaUrl(key)}
-                  alt={pickGalleryAlt(locale, model.name, index, gallery.length)}
-                  fill
-                  priority={index === 0}
-                  className="door-hero-image"
-                  sizes="(max-width: 768px) 100vw, 55vw"
-                  draggable={false}
-                />
-              </div>
-            ))}
+          <div className="door-hero-main">
+            <div
+              ref={heroGalleryRef}
+              className="door-hero-gallery"
+              onScroll={handleHeroScroll}
+            >
+              {gallery.map((key, index) => (
+                <div key={`${key}-${index}`} className="door-hero-slide">
+                  <Image
+                    src={mediaUrl(key)}
+                    alt={pickGalleryAlt(locale, model.name, index, gallery.length)}
+                    fill
+                    priority={index === 0}
+                    className="door-hero-image object-contain"
+                    sizes="(max-width: 768px) 100vw, 55vw"
+                    draggable={false}
+                  />
+                </div>
+              ))}
+            </div>
             {gallery.length > 1 ? (
-              <span className="product-gallery-scroll-hint door-hero-scroll-hint" aria-hidden>
-                ← →
-              </span>
+              <>
+                <div className="door-hero-gallery-nav">
+                  <button
+                    type="button"
+                    className="door-hero-gallery-nav-btn"
+                    aria-label={locale === "sv" ? "Föregående bild" : "Previous image"}
+                    disabled={activeImage <= 0}
+                    onClick={() => goToImage(activeImage - 1)}
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    className="door-hero-gallery-nav-btn"
+                    aria-label={locale === "sv" ? "Nästa bild" : "Next image"}
+                    disabled={activeImage >= gallery.length - 1}
+                    onClick={() => goToImage(activeImage + 1)}
+                  >
+                    ›
+                  </button>
+                </div>
+                <span className="product-gallery-scroll-hint door-hero-scroll-hint" aria-hidden>
+                  ← →
+                </span>
+              </>
             ) : null}
             <button
               type="button"
@@ -153,7 +212,7 @@ export function DoorDetailView({
                 className={`door-gallery-thumb ${index === activeImage ? "door-gallery-thumb--active" : ""}`}
                 aria-label={`Image ${index + 1}`}
                 aria-pressed={index === activeImage}
-                onClick={() => setActiveImage(index)}
+                onClick={() => goToImage(index)}
               >
                 <Image
                   src={mediaUrl(key)}
@@ -171,13 +230,17 @@ export function DoorDetailView({
           <span className="product-tag door-hero-tag">
             {model.subcategory?.name || model.label}
           </span>
-          <h1 className="door-hero-title">{model.name}</h1>
-          {priceLabel ? <p className="door-hero-price">{priceLabel}</p> : (
-            <p className="door-hero-price">{d.priceOnRequest}</p>
-          )}
+          <h1 className="door-hero-title">{model.h1 || model.name}</h1>
+          <p className="door-hero-price">{priceLabel || d.priceOnRequest}</p>
+          <p className="door-hero-availability text-body-sm text-muted">
+            {d.availabilityNote}
+          </p>
           <p className="door-hero-lead text-body-sm text-muted">{model.description}</p>
           {showPaintNote ? (
             <p className="door-paint-note text-body-sm text-muted">{d.paintColorNote}</p>
+          ) : null}
+          {model.category === "entrance" ? (
+            <BoverketGrantBlock locale={locale} variant="short" />
           ) : null}
 
           <SaveModelToggle

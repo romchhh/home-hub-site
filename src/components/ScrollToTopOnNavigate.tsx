@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { scrollToTopInstant } from "@/lib/scrollToTop";
 
@@ -61,7 +61,9 @@ function restoreScroll(y: number) {
  */
 export function ScrollToTopOnNavigate() {
   const pathname = usePathname();
-  const pathnameRef = useRef(pathname);
+  const searchParams = useSearchParams();
+  const routeKey = `${pathname}?${searchParams.toString()}`;
+  const pathnameRef = useRef(routeKey);
   const isPopRef = useRef(false);
 
   useEffect(() => {
@@ -71,6 +73,12 @@ export function ScrollToTopOnNavigate() {
 
     const onPopState = () => {
       isPopRef.current = true;
+    };
+
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      const y = readScroll(pathnameRef.current);
+      if (y != null && y > 0) restoreScroll(y);
     };
 
     let ticking = false;
@@ -91,11 +99,13 @@ export function ScrollToTopOnNavigate() {
     };
 
     window.addEventListener("popstate", onPopState);
+    window.addEventListener("pageshow", onPageShow);
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("click", onClickCapture, true);
 
     return () => {
       window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("pageshow", onPageShow);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("click", onClickCapture, true);
     };
@@ -103,21 +113,21 @@ export function ScrollToTopOnNavigate() {
 
   useEffect(() => {
     const previousPath = pathnameRef.current;
-    if (previousPath !== pathname) {
+    if (previousPath !== routeKey) {
       writeScroll(previousPath, window.scrollY);
     }
-    pathnameRef.current = pathname;
+    pathnameRef.current = routeKey;
 
     if (isPopRef.current) {
       isPopRef.current = false;
-      const y = readScroll(pathname);
+      const y = readScroll(routeKey);
       if (y != null && y > 0) {
         return restoreScroll(y);
       }
     }
 
     scrollToTopInstant();
-  }, [pathname]);
+  }, [routeKey]);
 
   return null;
 }

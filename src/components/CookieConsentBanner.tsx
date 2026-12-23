@@ -1,23 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/dictionaries";
 import {
   COOKIE_CONSENT_EVENT,
+  COOKIE_SETTINGS_EVENT,
   readCookieConsent,
+  stopTracking,
   writeCookieConsent,
   type CookieConsent,
 } from "@/lib/cookieConsent";
 import { localePath, type Locale } from "@/lib/i18n";
 
-function subscribeCookieConsent(onStoreChange: () => void) {
+function subscribe(onStoreChange: () => void) {
   window.addEventListener(COOKIE_CONSENT_EVENT, onStoreChange);
   window.addEventListener("storage", onStoreChange);
   return () => {
     window.removeEventListener(COOKIE_CONSENT_EVENT, onStoreChange);
     window.removeEventListener("storage", onStoreChange);
   };
+}
+
+function getConsentSnapshot() {
+  return readCookieConsent();
+}
+
+function getServerConsentSnapshot() {
+  return "pending" as const;
 }
 
 export function CookieConsentBanner({
@@ -28,11 +38,18 @@ export function CookieConsentBanner({
   dict: Dictionary;
 }) {
   const consent = useSyncExternalStore(
-    subscribeCookieConsent,
-    readCookieConsent,
-    () => "essential" as CookieConsent,
+    subscribe,
+    getConsentSnapshot,
+    getServerConsentSnapshot,
   );
-  const visible = consent === null;
+  const [reopened, setReopened] = useState(false);
+  const visible = consent === null || reopened;
+
+  useEffect(() => {
+    const open = () => setReopened(true);
+    window.addEventListener(COOKIE_SETTINGS_EVENT, open);
+    return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, open);
+  }, []);
   const c = dict.cookieBanner;
 
   useEffect(() => {
@@ -41,7 +58,10 @@ export function CookieConsentBanner({
   }, [visible]);
 
   function choose(value: CookieConsent) {
+    const withdrawn = consent === "all" && value === "essential";
     writeCookieConsent(value);
+    setReopened(false);
+    if (withdrawn) stopTracking();
   }
 
   if (!visible) return null;

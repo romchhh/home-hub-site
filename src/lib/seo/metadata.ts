@@ -14,9 +14,8 @@ export const siteKeywords = {
     "parkett",
     "showroom Stockholm",
     "Sundbyberg",
-    "HOME HUB",
-    "Danapris Doors",
-    "Straj",
+    "Home Hub",
+    "lägenhetsdörrar",
     "golv Stockholm",
   ],
   en: [
@@ -27,9 +26,8 @@ export const siteKeywords = {
     "parquet",
     "showroom Stockholm",
     "Sundbyberg",
-    "HOME HUB",
-    "Danapris Doors",
-    "Straj",
+    "Home Hub",
+    "apartment doors",
     "flooring Stockholm",
   ],
 } as const;

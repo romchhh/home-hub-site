@@ -93,12 +93,12 @@ function model(
     ],
     colors: sharedColors,
     description: [
-      `Straj Hardy Proof ytterdörr ${name} — stålkonstruktion med termisk brytning, HPL-ytskikt och hög säkerhetsnivå.`,
-      `Straj Hardy Proof entrance door ${name} — steel construction with a thermal break, HPL finish and a high security level.`,
+      `Ytterdörr ${name} — stålkonstruktion med termisk brytning, HPL-ytskikt och hög säkerhetsnivå.`,
+      `Entrance door ${name} — steel construction with a thermal break, HPL finish and a high security level.`,
     ],
     detailIntro: [
-      `${name} ingår i Straj Hardy Proof-serien. 90 mm dörrblad, 130 mm stålkarm och flerskiktsisolering för svenska förhållanden. Fyllning, färg och låspaket väljs per projekt.`,
-      `${name} belongs to the Straj Hardy Proof series. 90 mm leaf, 130 mm steel frame and multi-layer insulation for Swedish conditions. Infill, colour and lock package are chosen per project.`,
+      `${name} är en ytterdörr i stål. 90 mm dörrblad, 130 mm stålkarm och flerskiktsisolering för svenska förhållanden. Fyllning, färg och låspaket väljs per projekt.`,
+      `${name} is a steel entrance door. 90 mm leaf, 130 mm steel frame and multi-layer insulation for Swedish conditions. Infill, colour and lock package are chosen per project.`,
     ],
     detailBullets: sharedBullets,
     specs: sharedSpecs,

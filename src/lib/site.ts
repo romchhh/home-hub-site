@@ -12,6 +12,9 @@ export function getSiteUrl(): string {
 
 export const siteName = "HOME HUB";
 
+/** Brand string for schema.org, product feeds and similar machine-readable surfaces. */
+export const schemaBrandName = "Home Hub";
+
 /** App path without locale prefix, e.g. `/catalog/oak-natural` or `` for home. */
 export function localePathname(path = ""): string {
   const normalized = path.startsWith("/") ? path : path ? `/${path}` : "";
@@ -28,7 +31,7 @@ export function languageAlternates(path = ""): Record<string, string> {
     "x-default": absoluteUrl(defaultLocale, localizeAppPath(defaultLocale, path)),
   };
   for (const locale of locales) {
-    languages[locale === "sv" ? "sv-SE" : "en"] = absoluteUrl(
+    languages[locale === "sv" ? "sv-SE" : "en-GB"] = absoluteUrl(
       locale,
       localizeAppPath(locale, path),
     );

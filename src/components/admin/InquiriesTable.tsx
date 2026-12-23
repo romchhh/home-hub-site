@@ -11,6 +11,10 @@ type Inquiry = {
   email: string;
   model: string;
   source?: string;
+  page_url?: string;
+  utm_source?: string;
+  utm_campaign?: string;
+  gclid?: string;
   status: string;
   created_at: string;
 };
@@ -40,7 +44,11 @@ export default function InquiriesTable({
         r.email.toLowerCase().includes(term) ||
         r.phone.toLowerCase().includes(term) ||
         r.model.toLowerCase().includes(term) ||
-        (r.source || "").toLowerCase().includes(term)
+        (r.source || "").toLowerCase().includes(term) ||
+        (r.page_url || "").toLowerCase().includes(term) ||
+        (r.utm_source || "").toLowerCase().includes(term) ||
+        (r.utm_campaign || "").toLowerCase().includes(term) ||
+        (r.gclid || "").toLowerCase().includes(term)
       );
     });
   }, [rows, filter, q]);
@@ -91,6 +99,24 @@ export default function InquiriesTable({
             placeholder="Search name, email, phone, model or source…"
             className="w-full max-w-md rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400"
           />
+          <button
+            type="button"
+            className="admin-btn admin-btn-secondary"
+            onClick={() => {
+              void fetch("/api/admin/inquiries/export")
+                .then((res) => res.blob())
+                .then((blob) => {
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = "inquiries.csv";
+                  link.click();
+                  URL.revokeObjectURL(url);
+                });
+            }}
+          >
+            Export CSV
+          </button>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -118,6 +144,7 @@ export default function InquiriesTable({
                 <th className="px-4 py-3 text-left font-medium">Contact</th>
                 <th className="px-4 py-3 text-left font-medium">Door / interest</th>
                 <th className="px-4 py-3 text-left font-medium">Opened from</th>
+                <th className="px-4 py-3 text-left font-medium">Campaign</th>
                 <th className="px-4 py-3 text-left font-medium">Status</th>
                 <th className="px-4 py-3 text-left font-medium">Received</th>
                 <th className="px-4 py-3 text-right font-medium">Actions</th>
@@ -140,6 +167,11 @@ export default function InquiriesTable({
                   </td>
                   <td className="px-4 py-3 text-gray-600">
                     <span className="line-clamp-2 max-w-[14rem]">{row.source || "—"}</span>
+                  </td>
+                  <td className="px-4 py-3 text-gray-600">
+                    <span className="line-clamp-2 max-w-[12rem]">
+                      {row.utm_campaign || row.utm_source || row.gclid || "—"}
+                    </span>
                   </td>
                   <td className="px-4 py-3">
                     <select
@@ -179,7 +211,7 @@ export default function InquiriesTable({
               {filtered.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className="px-4 py-10 text-center text-gray-500"
                   >
                     No inquiries match your search.

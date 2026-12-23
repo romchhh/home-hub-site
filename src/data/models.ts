@@ -15,6 +15,13 @@ export type CatalogCategoryOption = {
   name: string;
   priority: number;
   subcategories?: CatalogSubcategoryOption[];
+  description?: string;
+  extra?: string;
+  h1?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
+  ogImage?: string;
 };
 
 export type DoorColorOption = {
@@ -46,6 +53,12 @@ export type DoorModel = {
   priceSek: number;
   /** When false, hide Add to cart / Buy now even if a price is published. */
   purchasable: boolean;
+  availability?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
+  ogImage?: string;
+  h1?: string;
 };
 
 type Bilingual = [string, string];
@@ -87,7 +100,7 @@ const raw: {
       { hex: "#f7f7f2", name: ["RAL 9010", "RAL 9010"] },
     ],
     description: ["Målad Art Decor-dörr med diskret dekorativ accent — ren silhuett för moderna interiörer.", "Painted Art Decor door with a discreet decorative accent — a clean silhouette for modern interiors."],
-    detailIntro: ["Art Decor Aurelia 01, målad. Måttanpassad innerdörr från Danapris Doors med koplanär karm och dolda beslag.", "Art Decor Aurelia 01, painted. Made-to-measure interior door from Danapris Doors with a coplanar frame and concealed hardware."],
+    detailIntro: ["Art Decor Aurelia 01, målad. Måttanpassad innerdörr med koplanär karm och dolda beslag.", "Art Decor Aurelia 01, painted. Made-to-measure interior door with a coplanar frame and concealed hardware."],
         detailBullets: [
       {
         title: ["Koplanär karm", "Coplanar frame"],
@@ -1596,6 +1609,7 @@ function mapModel(m: (typeof raw)[number], locale: Locale): DoorModel {
     category: m.category,
     priceSek: 0,
     purchasable: true,
+    availability: "in_stock",
     label: m.label[i],
     material: m.material[i],
     finish: m.finish[i],

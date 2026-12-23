@@ -2,20 +2,23 @@
   "name": "home-hub-site",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs && tsx --test tests/site-audit.test.ts tests/order-email.test.ts tests/tracking.test.ts",
     "audit": "npm audit"
   },
   "dependencies": {
-    "@next/third-parties": "^16.4.2",
+    "@next/third-parties": "^16.4.6",
     "apexcharts": "^7.8.0",
     "better-sqlite3": "^13.0.3",
-    "next": "^16.4.2",
+    "next": "^16.4.6",
     "react": "19.2.8",
     "react-apexcharts": "^2.1.1",
     "react-dom": "19.2.8",
@@ -32,8 +35,9 @@
     "@types/react-dom": "^19",
     "braces": "file:./vendor/braces",
     "eslint": "^9",
-    "eslint-config-next": "^16.4.2",
+    "eslint-config-next": "^16.4.6",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "overrides": {

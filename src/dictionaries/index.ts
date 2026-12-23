@@ -61,8 +61,8 @@ const sv = {
     detailTitle: "Design du kan",
     detailTitleEm: "känna.",
     detailText:
-      "Varm mässing, matt metall och genomtänkt beslag. Välj detaljer som förenar känsla och funktion.",
-    detailCta: "Välj beslag",
+      "Handtaget är det första du tar i när du kommer hem. I showroomet i Sundbyberg kan du känna på designhandtag från italienska Dnd och Olivari, portugisiska Tupai och nederländska Formani – och se hur de passar mot dörr och golv.",
+    detailCta: "Kontakta oss",
     servicesTitle: "Från idé",
     servicesTitleEm: "till montering.",
     servicesCta: "Tjänster",
@@ -162,8 +162,16 @@ const sv = {
     priceNote:
       "Priset avser standardmått (dörrar) eller från-pris per m² (golv) och exkluderar montering. Slutligt pris bekräftas i offert efter mått och specifikation.",
     note: "Material, mått och tillgänglighet bekräftas i offerten.",
+    sortLabel: "Sortering",
+    sortDefault: "Standard",
+    sortName: "Namn",
+    sortPriceAsc: "Pris: lägst först",
+    sortPriceDesc: "Pris: högst först",
   },
   doorPage: {
+    backToCatalog: "← Tillbaka till katalogen",
+    availabilityNote:
+      "Tillverkas på beställning – leveranstid bekräftas i offert vid beställning.",
     paintColorNote:
       "Dörren kan målas i valfri RAL- eller NCS-kulör. Kontakta oss så hjälper vi dig att välja.",
     colorLabel: "Välj färg",
@@ -350,6 +358,7 @@ const sv = {
     shipping: "Leveransvillkor",
     returns: "Retur och ångerrätt",
     cookies: "Cookies",
+    cookieSettings: "Cookieinställningar",
   },
   legal: {
     privacyTitle: "Integritetspolicy",
@@ -377,7 +386,7 @@ const sv = {
         title: "Ändamål och rättslig grund",
         paragraphs: [
           "Vi behandlar personuppgifter för att besvara förfrågningar, lämna offerter, fullgöra avtal, leverera produkter och ge kundservice (avtal / berättigat intresse).",
-          "Vi använder analyscookies endast om du har samtyckt till dem.",
+          "Vi använder analys- och marknadsföringscookies endast om du har samtyckt till dem. Då kan uppgifter om ditt besök delas med Google och Meta.",
           "Vi kan också behandla uppgifter när det krävs enligt lag, till exempel bokföring.",
         ],
       },
@@ -397,7 +406,7 @@ const sv = {
         title: "Dina rättigheter",
         paragraphs: [
           "Du har rätt att begära tillgång, rättelse, radering, begränsning och i vissa fall dataportabilitet, samt att invända mot behandling som grundas på berättigat intresse.",
-          "Du kan när som helst återkalla samtycke till analyscookies. Du har också rätt att lämna klagomål till Integritetsskyddsmyndigheten (IMY).",
+          "Du kan när som helst återkalla samtycke till analys- och marknadsföringscookies. Du har också rätt att lämna klagomål till Integritetsskyddsmyndigheten (IMY).",
         ],
       },
       {
@@ -576,9 +585,9 @@ const sv = {
         ],
       },
       {
-        title: "Analyscookies",
+        title: "Analys- och marknadsföringscookies",
         paragraphs: [
-          "Om du accepterar analyscookies kan vi använda Google Analytics och Google Tag Manager för att förstå trafik, användning och konverteringar (t.ex. skickade förfrågningar). Dessa cookies sätts först efter ditt samtycke och kan återkallas när som helst via cookievalet.",
+          "Om du accepterar alla cookies kan vi använda Google Analytics, Google Tag Manager, Google Ads och Meta Pixel (Facebook och Instagram) för att förstå trafik, användning och konverteringar (t.ex. skickade förfrågningar) och för att mäta och anpassa vår annonsering. Dessa cookies sätts först efter ditt samtycke och kan återkallas när som helst via Cookieinställningar längst ned på sidan.",
         ],
       },
       {
@@ -662,7 +671,7 @@ const sv = {
   },
   cookieBanner: {
     title: "Vi använder cookies",
-    text: "Vi använder nödvändiga cookies för att webbplatsen ska fungera, och analyscookies för att förstå hur den används. Du kan acceptera alla eller endast nödvändiga.",
+    text: "Vi använder nödvändiga cookies för att webbplatsen ska fungera, och analys- och marknadsföringscookies för att förstå hur den används och mäta vår annonsering. Du kan acceptera alla eller endast nödvändiga.",
     acceptAll: "Acceptera alla",
     essentialOnly: "Endast nödvändiga",
     learnMore: "Läs mer om cookies",
@@ -732,8 +741,8 @@ const en: Dictionary = {
     detailTitle: "Design you can",
     detailTitleEm: "feel.",
     detailText:
-      "Warm brass, matt metal and thoughtful hardware. Choose details that unite feeling and function.",
-    detailCta: "Choose hardware",
+      "The handle is the first thing you take hold of when you come home. In the Sundbyberg showroom you can feel designer handles from Italian Dnd and Olivari, Portuguese Tupai and Dutch Formani – and see how they sit with the door and floor.",
+    detailCta: "Contact us",
     servicesTitle: "From idea",
     servicesTitleEm: "to installation.",
     servicesCta: "Services",
@@ -833,8 +842,16 @@ const en: Dictionary = {
     priceNote:
       "Price is for standard sizes (doors) or from-price per m² (flooring) and excludes installation. Final price is confirmed in the quote after measurements and specification.",
     note: "Material, sizes and availability are confirmed in the quote.",
+    sortLabel: "Sort",
+    sortDefault: "Default",
+    sortName: "Name",
+    sortPriceAsc: "Price: low to high",
+    sortPriceDesc: "Price: high to low",
   },
   doorPage: {
+    backToCatalog: "← Back to catalogue",
+    availabilityNote:
+      "Made to order – delivery time is confirmed in the quote upon ordering.",
     paintColorNote:
       "The door can be painted in any RAL or NCS colour. Contact us and we will help you choose.",
     colorLabel: "Choose colour",
@@ -1021,6 +1038,7 @@ const en: Dictionary = {
     shipping: "Shipping terms",
     returns: "Returns and withdrawal",
     cookies: "Cookies",
+    cookieSettings: "Cookie settings",
   },
   legal: {
     privacyTitle: "Privacy policy",
@@ -1048,7 +1066,7 @@ const en: Dictionary = {
         title: "Purposes and legal basis",
         paragraphs: [
           "We process personal data to answer enquiries, provide quotes, fulfil contracts, deliver products and provide customer service (contract / legitimate interest).",
-          "We use analytics cookies only if you have consented to them.",
+          "We use analytics and marketing cookies only if you have consented to them. Data about your visit may then be shared with Google and Meta.",
           "We may also process data when required by law, for example bookkeeping.",
         ],
       },
@@ -1068,7 +1086,7 @@ const en: Dictionary = {
         title: "Your rights",
         paragraphs: [
           "You have the right to request access, rectification, erasure, restriction and in some cases data portability, and to object to processing based on legitimate interest.",
-          "You may withdraw consent to analytics cookies at any time. You also have the right to lodge a complaint with the Swedish Authority for Privacy Protection (IMY).",
+          "You may withdraw consent to analytics and marketing cookies at any time. You also have the right to lodge a complaint with the Swedish Authority for Privacy Protection (IMY).",
         ],
       },
       {
@@ -1247,9 +1265,9 @@ const en: Dictionary = {
         ],
       },
       {
-        title: "Analytics cookies",
+        title: "Analytics and marketing cookies",
         paragraphs: [
-          "If you accept analytics cookies we may use Google Analytics and Google Tag Manager to understand traffic, usage and conversions (e.g. submitted enquiries). These cookies are set only after your consent and can be withdrawn at any time via the cookie choice.",
+          "If you accept all cookies we may use Google Analytics, Google Tag Manager, Google Ads and Meta Pixel (Facebook and Instagram) to understand traffic, usage and conversions (e.g. submitted enquiries) and to measure and tailor our advertising. These cookies are set only after your consent and can be withdrawn at any time via Cookie settings at the bottom of the page.",
         ],
       },
       {
@@ -1333,7 +1351,7 @@ const en: Dictionary = {
   },
   cookieBanner: {
     title: "We use cookies",
-    text: "We use necessary cookies to make the site work, and analytics cookies to understand how it is used. You can accept all or necessary cookies only.",
+    text: "We use necessary cookies to make the site work, and analytics and marketing cookies to understand how it is used and measure our advertising. You can accept all or necessary cookies only.",
     acceptAll: "Accept all",
     essentialOnly: "Necessary only",
     learnMore: "Learn more about cookies",

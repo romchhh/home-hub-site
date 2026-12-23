@@ -14,6 +14,9 @@ import {
   listSubcategories,
 } from "@/lib/admin/queries";
 import type { Locale } from "@/lib/i18n";
+import { categoryContentDefaults } from "@/lib/categoryDefaults";
+import { sanitizePublicCopy } from "@/lib/publicCopy";
+import { normalizeAvailability } from "@/lib/availability";
 
 export type { CatalogCategoryOption };
 export { getRelatedModels };
@@ -39,24 +42,56 @@ export function getCatalogCategories(locale: Locale): CatalogCategoryOption[] {
       if (rows.length > 0) {
         const en = locale === "en";
         const subs = listSubcategories();
-        return rows.map((c) => ({
-          slug: c.slug,
-          name: en ? c.name_en : c.name_sv,
-          priority: c.priority,
-          subcategories: subs
-            .filter((s) => s.category_id === c.id)
-            .map((s) => ({
-              slug: s.slug,
-              name: en ? s.name_en : s.name_sv,
-              priority: s.priority,
-            })),
-        }));
+        return rows.map((c) => {
+          const defaults = categoryContentDefaults(c.slug);
+          return {
+            slug: c.slug,
+            name: en ? c.name_en : c.name_sv,
+            priority: c.priority,
+            description: en
+              ? c.description_en || defaults.description_en
+              : c.description_sv || defaults.description_sv,
+            extra: en ? c.extra_en || defaults.extra_en : c.extra_sv || defaults.extra_sv,
+            h1: en ? c.h1_en || defaults.h1_en || c.name_en : c.h1_sv || defaults.h1_sv || c.name_sv,
+            metaTitle: en
+              ? c.meta_title_en || defaults.meta_title_en
+              : c.meta_title_sv || defaults.meta_title_sv,
+            metaDescription: en
+              ? c.meta_description_en || defaults.meta_description_en
+              : c.meta_description_sv || defaults.meta_description_sv,
+            metaKeywords: en
+              ? c.meta_keywords_en || defaults.meta_keywords_en
+              : c.meta_keywords_sv || defaults.meta_keywords_sv,
+            ogImage: c.og_image || defaults.og_image,
+            subcategories: subs
+              .filter((s) => s.category_id === c.id)
+              .map((s) => ({
+                slug: s.slug,
+                name: en ? s.name_en : s.name_sv,
+                priority: s.priority,
+              })),
+          };
+        });
       }
     } catch {
       // fall through
     }
   }
-  return locale === "en" ? FALLBACK_CATEGORIES : FALLBACK_CATEGORIES_SV;
+  const fallback = locale === "en" ? FALLBACK_CATEGORIES : FALLBACK_CATEGORIES_SV;
+  return fallback.map((c) => {
+    const defaults = categoryContentDefaults(c.slug);
+    const en = locale === "en";
+    return {
+      ...c,
+      description: en ? defaults.description_en : defaults.description_sv,
+      extra: en ? defaults.extra_en : defaults.extra_sv,
+      h1: en ? defaults.h1_en : defaults.h1_sv,
+      metaTitle: en ? defaults.meta_title_en : defaults.meta_title_sv,
+      metaDescription: en ? defaults.meta_description_en : defaults.meta_description_sv,
+      metaKeywords: en ? defaults.meta_keywords_en : defaults.meta_keywords_sv,
+      ogImage: defaults.og_image,
+    };
+  });
 }
 
 function mapDbProduct(
@@ -86,6 +121,16 @@ function mapDbProduct(
     detail_intro_en: string;
     detail_bullets_json: string;
     specs_json: string;
+    availability?: string;
+    meta_title_sv?: string;
+    meta_title_en?: string;
+    meta_description_sv?: string;
+    meta_description_en?: string;
+    meta_keywords_sv?: string;
+    meta_keywords_en?: string;
+    og_image?: string;
+    h1_sv?: string;
+    h1_en?: string;
   },
   locale: Locale,
 ): DoorModel {
@@ -134,16 +179,22 @@ function mapDbProduct(
       hex: c.hex,
       name: en ? c.name_en || c.name || "" : c.name_sv || c.name || "",
     })),
-    description: en ? p.description_en : p.description_sv,
-    detailIntro: en ? p.detail_intro_en : p.detail_intro_sv,
+    description: sanitizePublicCopy(en ? p.description_en : p.description_sv),
+    detailIntro: sanitizePublicCopy(en ? p.detail_intro_en : p.detail_intro_sv),
     detailBullets: bullets.map((b) => ({
-      title: (en ? b.title_en : b.title_sv) || "",
-      text: (en ? b.text_en : b.text_sv) || "",
+      title: sanitizePublicCopy((en ? b.title_en : b.title_sv) || ""),
+      text: sanitizePublicCopy((en ? b.text_en : b.text_sv) || ""),
     })),
     specs: specs.map((s) => ({
-      label: (en ? s.label_en : s.label_sv) || "",
-      value: (en ? s.value_en : s.value_sv) || "",
+      label: sanitizePublicCopy((en ? s.label_en : s.label_sv) || ""),
+      value: sanitizePublicCopy((en ? s.value_en : s.value_sv) || ""),
     })),
+    availability: normalizeAvailability(p.availability),
+    metaTitle: (en ? p.meta_title_en : p.meta_title_sv) || "",
+    metaDescription: (en ? p.meta_description_en : p.meta_description_sv) || "",
+    metaKeywords: (en ? p.meta_keywords_en : p.meta_keywords_sv) || "",
+    ogImage: p.og_image || "",
+    h1: (en ? p.h1_en : p.h1_sv) || "",
   };
 }
 
@@ -156,7 +207,11 @@ export function getModels(locale: Locale): DoorModel[] {
       // fall through to static catalogue
     }
   }
-  return getStaticModels(locale);
+  return getStaticModels(locale).map((model) => ({
+    ...model,
+    description: sanitizePublicCopy(model.description),
+    detailIntro: sanitizePublicCopy(model.detailIntro),
+  }));
 }
 
 export function getModelBySlug(
@@ -172,7 +227,13 @@ export function getModelBySlug(
       // fall through
     }
   }
-  return getStaticModelBySlug(slug, locale);
+  const fallback = getStaticModelBySlug(slug, locale);
+  if (!fallback) return undefined;
+  return {
+    ...fallback,
+    description: sanitizePublicCopy(fallback.description),
+    detailIntro: sanitizePublicCopy(fallback.detailIntro),
+  };
 }
 
 /** Prefer DB slugs when available (call at build / request — do not evaluate at module load). */

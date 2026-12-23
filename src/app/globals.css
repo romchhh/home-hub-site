@@ -196,6 +196,7 @@
   height: 100%;
   min-height: 100dvh;
   margin: 0;
+  padding: 4.25rem 2.5rem;
   scroll-snap-align: center;
   background: transparent;
 }
@@ -203,6 +204,38 @@
 .photo-gallery-modal-image {
   object-fit: contain;
   object-position: center;
+  padding: 0.5rem;
+}
+
+.photo-gallery-modal-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 12%);
+  color: rgb(250 247 241 / 94%);
+  font-size: 1.75rem;
+  line-height: 1;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.photo-gallery-modal-nav--prev {
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+}
+
+.photo-gallery-modal-nav--next {
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+.photo-gallery-modal-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .contact-sheet-root {
@@ -1480,7 +1513,7 @@ p {
   }
 
   .door-hero-gallery {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 3 / 4;
   }
 
   .door-gallery-thumb {
@@ -2313,6 +2346,20 @@ p {
   padding-top: 1.15rem;
 }
 
+.site-footer .footer-cookie-settings {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.site-footer .footer-cookie-settings:hover {
+  color: var(--olive);
+}
+
 .site-footer .footer-bottom {
   margin-top: 2.25rem;
   display: flex;
@@ -2581,8 +2628,9 @@ p {
 }
 
 .product-card-image {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
+  padding: 0.4rem;
 }
 
 .product-gallery-scroll-hint {
@@ -2815,13 +2863,15 @@ p {
 .door-hero-main {
   position: relative;
   background: transparent;
+  overflow: hidden;
+  border-radius: var(--radius-md);
 }
 
 .door-hero-gallery {
   display: flex;
   align-items: stretch;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 3 / 4;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -2831,6 +2881,7 @@ p {
   border-radius: var(--radius-md);
   background: var(--surface-tint, #f3efe8);
   cursor: default;
+  touch-action: pan-x;
 }
 
 .door-hero-gallery::-webkit-scrollbar {
@@ -2878,9 +2929,40 @@ p {
 .door-hero-image {
   width: 100% !important;
   height: 100% !important;
-  padding: 0;
-  object-fit: cover;
+  padding: 0.75rem;
+  object-fit: contain;
   object-position: center;
+}
+
+.door-hero-gallery-nav {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.5rem;
+  pointer-events: none;
+}
+
+.door-hero-gallery-nav-btn {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: rgb(250 247 241 / 92%);
+  color: var(--ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.door-hero-gallery-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .door-gallery-track {
@@ -3587,7 +3669,7 @@ p {
   }
 
   .door-hero-gallery {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 3 / 4;
     height: auto;
     max-height: none;
   }
@@ -5032,4 +5114,78 @@ body.cookie-banner-open .floating-contact-wrap {
   .checkout-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.campaign-banner {
+  background: #3c2412;
+  color: #f7f4ef;
+  padding: 0.7rem 1.25rem;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.campaign-banner a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.boverket-grant,
+.boverket-grant-body {
+  border: 1px solid rgba(60, 36, 18, 0.12);
+  background: #fff;
+  padding: 1.25rem 1.35rem;
+  display: grid;
+  gap: 0.75rem;
+  border-radius: 1rem;
+}
+
+.boverket-grant-body {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.boverket-grant--short {
+  margin-top: 0.75rem;
+}
+
+.boverket-grant-title {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.boverket-grant-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: block;
+  list-style: disc;
+}
+
+.boverket-grant-list li + li {
+  margin-top: 0.35rem;
+}
+
+.boverket-grant a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.door-back-catalog a {
+  color: inherit;
+}
+
+.door-back-catalog {
+  margin: 0;
+}
+
+.catalog-sort-field {
+  margin-left: auto;
+}
+
+.catalog-sort-select {
+  border: 1px solid rgba(60, 36, 18, 0.16);
+  background: #fff;
+  padding: 0.4rem 0.6rem;
+  font: inherit;
 }

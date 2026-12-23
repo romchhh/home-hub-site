@@ -37,6 +37,8 @@ const navItems: NavItem[] = [
     ],
   },
   { name: "Categories", icon: <ListIcon />, path: "/admin/categories" },
+  { name: "Site content", icon: <ListIcon />, path: "/admin/content" },
+  { name: "SEO & tracking", icon: <SettingsIcon />, path: "/admin/seo" },
   { name: "Inquiries", icon: <InboxIcon />, path: "/admin/inquiries" },
   { name: "Orders", icon: <OrdersIcon />, path: "/admin/orders" },
   { name: "Media", icon: <ImageIcon />, path: "/admin/media" },
@@ -49,16 +51,15 @@ export default function AppSidebar() {
   const [manualSubmenu, setManualSubmenu] = useState<SubmenuKey | null>(null);
   const [manualClosed, setManualClosed] = useState(false);
   const [menuPath, setMenuPath] = useState(pathname);
-  const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>(
-    {},
-  );
-  const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
-
   if (menuPath !== pathname) {
     setMenuPath(pathname);
     setManualSubmenu(null);
     setManualClosed(false);
   }
+  const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>(
+    {},
+  );
+  const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const isActive = useCallback(
     (path: string) => {

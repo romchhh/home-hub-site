@@ -4,12 +4,14 @@ import { JsonLd } from "@/components/JsonLd";
 import { getDictionary } from "@/dictionaries";
 import {
   getAllModelSlugs,
+  getCatalogCategories,
   getModelBySlug,
   getModels,
   getRelatedModels,
 } from "@/lib/catalog";
-import { formatPublishedPrice } from "@/lib/formatPrice";
 import { getCheckoutSettings } from "@/lib/getCheckoutSettings";
+import { categoryPublicPath } from "@/lib/categoryDefaults";
+import { buildProductMetaDescription } from "@/lib/productMeta";
 import { getPublishedProductReviews } from "@/lib/productReviews";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/jsonLd";
@@ -33,26 +35,30 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/catalog/
   const model = getModelBySlug(slug, locale);
   if (!model) return {};
   const dict = getDictionary(locale);
-  const pricePart = formatPublishedPrice(locale, model.priceSek, {
+  const description = buildProductMetaDescription({
+    locale,
+    description: model.metaDescription || model.description,
+    priceSek: model.metaDescription ? 0 : model.priceSek,
     perSqm: model.category === "flooring",
-    withFromPrefix: true,
     fromLabel: dict.catalog.priceFrom,
+    override: model.metaDescription,
   });
-  const description = pricePart ? `${model.description} ${pricePart}.` : `${model.description}.`;
 
   return createPageMetadata({
     locale,
     path: `/catalog/${slug}`,
-    title: `${model.name} — ${model.label}`,
+    title: model.metaTitle || `${model.name} — ${model.label}`,
     description,
-    image: model.image,
-    keywords: [
-      model.name,
-      model.label,
-      model.material,
-      locale === "sv" ? "dörrar Stockholm" : "doors Stockholm",
-      "HOME HUB",
-    ],
+    image: model.ogImage || model.image,
+    keywords: model.metaKeywords
+      ? model.metaKeywords.split(",").map((k) => k.trim()).filter(Boolean)
+      : [
+          model.name,
+          model.label,
+          model.material,
+          locale === "sv" ? "dörrar Stockholm" : "doors Stockholm",
+          "Home Hub",
+        ],
   });
 }
 
@@ -70,6 +76,8 @@ export default async function DoorPage({
   const related = getRelatedModels(model, all, 4);
   const reviews = getPublishedProductReviews(slug, locale);
   const checkout = getCheckoutSettings();
+  const category = getCatalogCategories(locale).find((c) => c.slug === model.category);
+  const categoryPath = categoryPublicPath(model.category);
 
   return (
     <>
@@ -79,6 +87,7 @@ export default async function DoorPage({
           breadcrumbJsonLd(locale, [
             { name: dict.nav.home, path: "" },
             { name: dict.catalog.breadcrumb, path: "/catalog" },
+            { name: category?.name || model.label, path: categoryPath },
             { name: model.name },
           ]),
         ]}

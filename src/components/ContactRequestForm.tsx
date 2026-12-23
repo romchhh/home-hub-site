@@ -10,6 +10,7 @@ import {
   type RequestOpenOptions,
 } from "@/lib/requestOpen";
 import { trackLeadFormSubmit } from "@/lib/analytics";
+import { captureAttributionFromLocation } from "@/lib/attribution";
 import { ArrowIcon } from "./ArrowIcon";
 import { ContactMessengers } from "./ContactMessengers";
 
@@ -66,6 +67,7 @@ export function ContactRequestForm({
     const data = new FormData(form);
     const model = (data.get("model") as string) || resolved.model || "";
     const source = (data.get("source") as string) || resolved.source || "";
+    const attribution = captureAttributionFromLocation();
     setSending(true);
     setStatus("idle");
     try {
@@ -80,6 +82,8 @@ export function ContactRequestForm({
           message: data.get("message"),
           source,
           consent: data.get("consent") === "on",
+          ...attribution,
+          page_url: attribution.page_url || window.location.href,
         }),
       });
       if (!res.ok) throw new Error("failed");

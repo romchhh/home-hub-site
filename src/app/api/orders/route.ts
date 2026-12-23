@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { sendOrderEmails } from "@/lib/notifyOrder";
 import { placeOrder, type PlaceOrderInput } from "@/lib/placeOrder";
 
 export async function POST(request: NextRequest) {
@@ -8,6 +9,8 @@ export async function POST(request: NextRequest) {
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }
+    const { order } = result;
+    after(() => sendOrderEmails(order));
     return NextResponse.json(
       {
         ok: true,
