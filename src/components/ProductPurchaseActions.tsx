@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useCart } from "@/context/CartContext";
 import type { DoorModel } from "@/data/models";
 import type { Dictionary } from "@/dictionaries";
+import { depositTexts } from "@/lib/deposit";
 import { localePath, type Locale } from "@/lib/i18n";
 import { trackMetaAddToCart } from "@/lib/metaPixel";
 import { commercePath } from "@/lib/routes";
@@ -86,6 +87,7 @@ export function ProductPurchaseActions({
       >
         {dict.doorPage.buyNow}
       </Pill>
+      {sticky ? null : <p className="door-deposit-note">{depositTexts(locale).product}</p>}
     </div>
   );
 }

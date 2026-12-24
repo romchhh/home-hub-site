@@ -6,6 +6,7 @@ import type { Dictionary } from "@/dictionaries";
 import { useCart } from "@/context/CartContext";
 import { formatDoorPrice } from "@/lib/formatPrice";
 import { localePath, type Locale } from "@/lib/i18n";
+import { DepositRows } from "./DepositRows";
 import { mediaUrl } from "@/lib/mediaUrl";
 import { vatFromInclusive } from "@/lib/vat";
 
@@ -101,6 +102,7 @@ export function CartLines({
           <dt>{dict.cart.vat}</dt>
           <dd>{formatDoorPrice(locale, vat)}</dd>
         </div>
+        {compact ? null : <DepositRows locale={locale} totalSek={subtotal} />}
       </dl>
     </div>
   );

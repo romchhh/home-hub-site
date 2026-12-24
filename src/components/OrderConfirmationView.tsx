@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Dictionary } from "@/dictionaries";
+import { DepositRows } from "@/components/DepositRows";
+import { depositTexts } from "@/lib/deposit";
 import { formatDoorPrice } from "@/lib/formatPrice";
 import { localePath, type Locale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/mediaUrl";
@@ -10,13 +12,11 @@ export function OrderConfirmationView({
   locale,
   dict,
   order,
-  invoiceNote,
   leadTimeNote,
 }: {
   locale: Locale;
   dict: Dictionary;
   order: StoredOrder;
-  invoiceNote: string;
   leadTimeNote: string | null;
 }) {
   const t = dict.orderConfirmation;
@@ -69,12 +69,13 @@ export function OrderConfirmationView({
             {formatDoorPrice(locale, order.totalSek)} {t.vatIncl}
           </dd>
         </div>
+        <DepositRows locale={locale} totalSek={order.totalSek} />
       </dl>
       {!order.deliveryPriceConfirmed ? <p>{t.pendingDelivery}</p> : null}
       <section>
         <h2>{t.payment}</h2>
         <p>
-          {t.invoice}. {invoiceNote}
+          {t.invoice}. {depositTexts(locale).confirmation}
         </p>
       </section>
       <section>

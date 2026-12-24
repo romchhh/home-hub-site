@@ -11,7 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs && tsx --test tests/site-audit.test.ts tests/order-email.test.ts tests/tracking.test.ts tests/delivery.test.ts tests/seo-redirects.test.ts tests/product-features.test.ts tests/landing-pages.test.ts tests/pdf-catalogs.test.ts",
+    "test": "node --test tests/*.test.mjs && tsx --test tests/site-audit.test.ts tests/order-email.test.ts tests/tracking.test.ts tests/delivery.test.ts tests/seo-redirects.test.ts tests/product-features.test.ts tests/landing-pages.test.ts tests/pdf-catalogs.test.ts tests/deposit.test.ts",
     "audit": "npm audit"
   },
   "dependencies": {

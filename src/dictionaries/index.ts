@@ -1,3 +1,4 @@
+import { depositTexts } from "@/lib/deposit";
 import type { Locale } from "@/lib/i18n";
 
 const sv = {
@@ -399,7 +400,7 @@ const sv = {
     returnsTitle: "Retur och ångerrätt",
     cookiesTitle: "Cookies",
     privacyIntro:
-      "Denna integritetspolicy beskriver hur Home Hub Stockholm AB (\"vi\", \"oss\") behandlar personuppgifter när du besöker vår webbplats, kontaktar oss eller gör en beställning.",
+      "Denna integritetspolicy beskriver hur Home Hub Stockholm AB (\"vi\", \"oss\") behandlar personuppgifter när du besöker webbplatsen, kontaktar oss eller beställer.",
     privacySections: [
       {
         title: "Personuppgiftsansvarig",
@@ -468,7 +469,7 @@ const sv = {
         title: "Beställning och betalning",
         paragraphs: [
           "Du kan lägga en beställning i kassan utan att skapa konto. En beställning är mottagen när du får en orderbekräftelse med ordernummer.",
-          "Betalning sker med faktura. Fakturan skickas via e-post efter orderbekräftelse. Betalningsvillkor är 14 dagar från fakturadatum, om inte annat anges på fakturan. Vid försenad betalning kan vi skjuta upp leverans eller upphämtning.",
+          depositTexts("sv").terms,
         ],
       },
       {
@@ -654,7 +655,7 @@ const sv = {
   },
   checkout: {
     title: "Kassa",
-    lead: "Fyll i dina uppgifter och slutför beställningen. Betalning sker med faktura.",
+    lead: depositTexts("sv").checkoutLead,
     summary: "Ordersammanfattning",
     customer: "Dina uppgifter",
     name: "Fullständigt namn",
@@ -681,7 +682,7 @@ const sv = {
     subtotal: "Delsumma",
     vat: "Varav 25 % moms",
     shipping: "Leverans / upphämtning",
-    total: "Att betala",
+    total: "Totalt",
     vatIncl: "inkl. 25 % moms",
   },
   orderConfirmation: {
@@ -1181,7 +1182,7 @@ const en: Dictionary = {
         title: "Order and payment",
         paragraphs: [
           "You can place an order at checkout without creating an account. An order is received when you see an order confirmation with an order number.",
-          "Payment is by invoice. The invoice is sent by email after order confirmation. Payment terms are 14 days from the invoice date unless the invoice states otherwise. Late payment may delay delivery or pickup.",
+          depositTexts("en").terms,
         ],
       },
       {
@@ -1367,7 +1368,7 @@ const en: Dictionary = {
   },
   checkout: {
     title: "Checkout",
-    lead: "Enter your details and place the order. Payment is by invoice.",
+    lead: depositTexts("en").checkoutLead,
     summary: "Order summary",
     customer: "Your details",
     name: "Full name",

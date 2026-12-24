@@ -5473,3 +5473,23 @@ body.cookie-banner-open .floating-contact-wrap {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+/* ——— Deposit ——— */
+.deposit-row--now {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.door-deposit-note {
+  margin: 0;
+  font-size: var(--font-body-sm);
+  line-height: var(--leading-body);
+  color: var(--muted);
+}
+
+.deposit-row dd {
+  flex: none;
+  white-space: nowrap;
+}

@@ -1,3 +1,4 @@
+import { depositTexts, splitDeposit } from "@/lib/deposit";
 import { formatDoorPrice } from "@/lib/formatPrice";
 import type { Locale } from "@/lib/i18n";
 import type { StoredOrder } from "@/lib/orderTypes";
@@ -16,6 +17,8 @@ function toHtml(text: string): string {
 function orderLines(order: StoredOrder, locale: Locale): string[] {
   const sv = locale === "sv";
   const price = (sek: number) => formatDoorPrice(locale, sek);
+  const deposit = depositTexts(locale);
+  const { now, rest } = splitDeposit(order.totalSek);
   const delivery =
     order.deliveryPriceConfirmed && order.deliveryPriceSek !== null
       ? price(order.deliveryPriceSek)
@@ -30,6 +33,10 @@ function orderLines(order: StoredOrder, locale: Locale): string[] {
     `${sv ? "Leverans / upphämtning" : "Delivery / pickup"}: ${order.deliveryLabel} (${delivery})`,
     `${sv ? "Totalt inkl. moms" : "Total incl. VAT"}: ${price(order.totalSek)}`,
     `${sv ? "Varav moms 25 %" : "Of which 25% VAT"}: ${price(order.vatSek)}`,
+    "",
+    `${deposit.nowLabel}: ${price(now)}`,
+    `${deposit.restLabel}: ${price(rest)} – ${deposit.restWhen}`,
+    ...(order.deliveryPriceConfirmed ? [] : [deposit.deliveryExtra]),
   ];
 }
 
@@ -72,8 +79,10 @@ export function buildCustomerOrderEmail(order: StoredOrder, replyTo: string): Or
     ...orderLines(order, locale),
     "",
     sv
-      ? "Vi går igenom beställningen och kontaktar dig med orderbekräftelse. Beräknad leveranstid är 6–10 veckor från orderbekräftelsen. Därefter skickar vi fakturan via e-post. Du behöver inte betala något nu."
-      : "We will review the order and contact you with an order confirmation. The estimated delivery time is 6–10 weeks from the order confirmation. The invoice is then sent by email. You do not need to pay anything now.",
+      ? "Vi går igenom beställningen och kontaktar dig med orderbekräftelse. Beräknad leveranstid är 6–10 veckor från orderbekräftelsen."
+      : "We will review the order and contact you with an order confirmation. The estimated delivery time is 6–10 weeks from the order confirmation.",
+    "",
+    depositTexts(locale).confirmation,
     "",
     sv
       ? `Har du frågor eller stämmer något inte? Svara på det här mejlet eller skriv till ${replyTo}.`
