@@ -15,6 +15,7 @@ import {
 } from "@/lib/admin/queries";
 import type { Locale } from "@/lib/i18n";
 import { categoryContentDefaults } from "@/lib/categoryDefaults";
+import { localizedProductName } from "@/lib/productMeta";
 import { sanitizePublicCopy } from "@/lib/publicCopy";
 import { normalizeAvailability } from "@/lib/availability";
 
@@ -164,7 +165,7 @@ function mapDbProduct(
 
   return {
     slug: p.slug,
-    name: p.name,
+    name: localizedProductName(p.name, locale),
     image: p.image,
     gallery: JSON.parse(p.gallery_json || "[]") as string[],
     category,

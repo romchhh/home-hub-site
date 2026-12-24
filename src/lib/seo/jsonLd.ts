@@ -59,7 +59,7 @@ export function organizationJsonLd(
     legalName: contact.companyName,
     url: siteUrl(),
     description,
-    image: absoluteMediaUrl("/images/hero.png"),
+    image: absoluteMediaUrl("/images/og-home-hub.jpg"),
     logo: {
       "@type": "ImageObject",
       url: `${siteUrl()}/icon.png`,
@@ -102,7 +102,6 @@ export function organizationJsonLd(
         telephone: contact.phone,
         email: contact.email,
         contactType: "customer service",
-        availableLanguage: ["Swedish", "English"],
         areaServed: "SE",
       },
     ],

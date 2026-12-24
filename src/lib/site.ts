@@ -10,7 +10,7 @@ export function getSiteUrl(): string {
   return "https://home-hub.se";
 }
 
-export const siteName = "HOME HUB";
+export const siteName = "Home Hub";
 
 /** Brand string for schema.org, product feeds and similar machine-readable surfaces. */
 export const schemaBrandName = "Home Hub";

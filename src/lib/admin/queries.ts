@@ -26,6 +26,7 @@ import {
   type OfferCampaignStored,
 } from "@/lib/offerCampaign";
 import { categoryContentDefaults } from "@/lib/categoryDefaults";
+import { parseRedirectRules, type RedirectRule } from "@/lib/redirects";
 import {
   mergeAnalyticsSettings,
   mergeCrawlFiles,
@@ -495,6 +496,8 @@ export const SETTING_ANALYTICS = "analytics";
 export const SETTING_SEO_PAGES = "seo_pages";
 export const SETTING_CRAWL_FILES = "crawl_files";
 
+const SETTING_REDIRECTS = "redirects";
+
 function getSetting(key: string): string {
   const row = getDb()
     .prepare("SELECT value FROM site_settings WHERE key = ?")
@@ -576,6 +579,26 @@ export function getCheckoutSettingsStored(): CheckoutSettingsStored {
 export function setCheckoutSettingsStored(stored: CheckoutSettingsStored) {
   const normalized = mergeCheckoutSettings(stored);
   setSetting(SETTING_CHECKOUT, JSON.stringify(normalized));
+}
+
+export function getRedirectRules(): RedirectRule[] {
+  try {
+    return parseRedirectRules(JSON.parse(getSetting(SETTING_REDIRECTS) || "[]"));
+  } catch {
+    return [];
+  }
+}
+
+export function setRedirectRules(input: unknown): RedirectRule[] {
+  const rules = parseRedirectRules(input);
+  setSetting(SETTING_REDIRECTS, JSON.stringify(rules));
+  return rules;
+}
+
+export function isPublishedProductSlug(slug: string): boolean {
+  return Boolean(
+    getDb().prepare("SELECT 1 FROM products WHERE slug = ? AND published = 1").get(slug),
+  );
 }
 
 function parseOrderItems(raw: string): OrderItem[] {

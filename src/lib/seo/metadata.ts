@@ -3,7 +3,10 @@ import type { Locale } from "@/lib/i18n";
 import { absoluteMediaUrl } from "@/lib/seo/absoluteMedia";
 import { absoluteUrl, getSiteUrl, languageAlternates, siteName } from "@/lib/site";
 
-export const defaultOgImage = "/images/hero.png";
+export const defaultOgImage = "/images/og-home-hub.jpg";
+
+/** The full-size hero (2 MB) is stored for some pages in the database; share the light one instead. */
+const heavyHeroImage = "/images/hero.png";
 
 export const siteKeywords = {
   sv: [
@@ -45,7 +48,7 @@ type PageMetadataInput = {
   ogType?: "website" | "article";
 };
 
-/** Strip trailing brand suffixes so we never emit "… | Home Hub | HOME HUB". */
+/** Strip trailing brand suffixes so we never emit "… | HOME HUB | Home Hub". */
 function withSiteBrand(title: string): string {
   const cleaned = title
     .replace(/\s*[|·–-]\s*(HOME\s*HUB|Home\s*Hub)\s*$/i, "")
@@ -54,12 +57,16 @@ function withSiteBrand(title: string): string {
   return `${cleaned} | ${siteName}`;
 }
 
-function clampDescription(text: string, max = 160): string {
+export function clampDescription(text: string, max = 160): string {
   const compact = text.replace(/\s+/g, " ").trim();
   if (compact.length <= max) return compact;
   const cut = compact.slice(0, max - 1);
+  // Prefer a whole sentence; otherwise end on a word and never inside a price.
+  const sentence = cut.match(/^.{79,}[.!?](?=\s)/)?.[0];
+  if (sentence) return sentence;
   const at = cut.lastIndexOf(" ");
-  return `${(at > 80 ? cut.slice(0, at) : cut).trimEnd()}…`;
+  const words = at > 80 ? cut.slice(0, at) : cut;
+  return `${words.replace(/[\s,–-]*(från|from)?\s*(SEK)?[\s\d.,]*$/i, "")}…`;
 }
 
 export function createPageMetadata({
@@ -76,7 +83,8 @@ export function createPageMetadata({
   const ogLocale = locale === "sv" ? "sv_SE" : "en_GB";
   const fullTitle = withSiteBrand(title);
   const metaDescription = clampDescription(description);
-  const imageUrl = absoluteMediaUrl(image);
+  const shareImage = image === heavyHeroImage ? defaultOgImage : image;
+  const imageUrl = absoluteMediaUrl(shareImage);
   const resolvedKeywords = keywords ?? [...siteKeywords[locale]];
 
   return {
@@ -116,8 +124,7 @@ export function createPageMetadata({
       images: [
         {
           url: imageUrl,
-          width: 1200,
-          height: 630,
+          ...(shareImage === defaultOgImage ? { width: 1200, height: 630 } : {}),
           alt: fullTitle,
         },
       ],

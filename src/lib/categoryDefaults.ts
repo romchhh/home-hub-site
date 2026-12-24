@@ -33,6 +33,25 @@ const EMPTY: CategoryContentDefaults = {
 };
 
 const BY_SLUG: Record<string, CategoryContentDefaults> = {
+  apartment: {
+    description_sv:
+      "Säkerhetsdörrar i stål för lägenhetens entré. Alla modeller har inbrottsskydd i klass RC3, brandklass EI30 och ljudisolering Rw 43 dB. Dörren tillverkas efter dina mått. Välkommen till showroomet i Sundbyberg, så hjälper vi dig att välja modell, yta och beslag.",
+    description_en:
+      "Steel security doors for apartment entrances. Every model offers RC3 burglary resistance, EI30 fire rating and Rw 43 dB sound insulation. Each door is made to your measurements. Visit the showroom in Sundbyberg and we will help you choose model, finish and hardware.",
+    extra_sv: "",
+    extra_en: "",
+    h1_sv: "Lägenhetsdörrar",
+    h1_en: "Apartment doors",
+    meta_title_sv: "Lägenhetsdörrar RC3 och EI30 — showroom i Sundbyberg",
+    meta_title_en: "Apartment doors RC3 and EI30 — showroom in Sundbyberg",
+    meta_description_sv:
+      "Lägenhetsdörrar i stål med inbrottsskydd RC3, brandklass EI30 och ljudisolering Rw 43 dB. Tillverkas efter dina mått. Showroom i Sundbyberg.",
+    meta_description_en:
+      "Steel apartment doors with RC3 burglary resistance, EI30 fire rating and Rw 43 dB sound insulation. Made to measure. Showroom in Sundbyberg.",
+    meta_keywords_sv: "lägenhetsdörrar, säkerhetsdörr, RC3, EI30, Sundbyberg, Stockholm",
+    meta_keywords_en: "apartment doors, security door, RC3, EI30, Sundbyberg, Stockholm",
+    og_image: "/images/og-home-hub.jpg",
+  },
   entrance: {
     description_sv:
       "Ytterdörrar till villa, radhus och lägenhet. Jämför modeller i showroomet i Sundbyberg och få en offert efter mått och specifikation.",
@@ -50,7 +69,7 @@ const BY_SLUG: Record<string, CategoryContentDefaults> = {
       "Entrance doors and apartment doors in the Home Hub showroom in Sundbyberg. See models, materials and hardware before you order.",
     meta_keywords_sv: "ytterdörrar, lägenhetsdörrar, Sundbyberg, Stockholm",
     meta_keywords_en: "entrance doors, apartment doors, Sundbyberg, Stockholm",
-    og_image: "/images/hero.png",
+    og_image: "/images/og-home-hub.jpg",
   },
   interior: {
     description_sv:
@@ -69,7 +88,7 @@ const BY_SLUG: Record<string, CategoryContentDefaults> = {
       "Interior doors for homes and projects. Compare finishes, frames and hardware in the Sundbyberg showroom.",
     meta_keywords_sv: "innerdörrar, Sundbyberg, Stockholm",
     meta_keywords_en: "interior doors, Sundbyberg, Stockholm",
-    og_image: "/images/hero.png",
+    og_image: "/images/og-home-hub.jpg",
   },
   hidden: {
     description_sv:
@@ -88,7 +107,7 @@ const BY_SLUG: Record<string, CategoryContentDefaults> = {
       "Concealed doors with a hidden frame. See the finish in the Home Hub showroom in Sundbyberg.",
     meta_keywords_sv: "dolda dörrar, Sundbyberg, Stockholm",
     meta_keywords_en: "hidden doors, concealed doors, Sundbyberg, Stockholm",
-    og_image: "/images/hero.png",
+    og_image: "/images/og-home-hub.jpg",
   },
   flooring: {
     description_sv:

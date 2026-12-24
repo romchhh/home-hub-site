@@ -4,6 +4,7 @@ const BRAND_PATTERNS: { pattern: RegExp; replacement: string }[] = [
   { pattern: /Danapris Doors/gi, replacement: "" },
   { pattern: /Danapris/gi, replacement: "" },
   { pattern: /Straj/gi, replacement: "" },
+  { pattern: /\bShen\b/g, replacement: "" },
 ];
 
 export function sanitizePublicCopy(value: string): string {
@@ -26,7 +27,7 @@ export function sanitizePublicCopy(value: string): string {
 }
 
 export function containsForbiddenPublicBrand(value: string): boolean {
-  return /straj|danapris/i.test(value);
+  return /straj|danapris/i.test(value) || /\bShen\b/.test(value);
 }
 
 export function sanitizePublicCopyDeep<T>(value: T): T {
