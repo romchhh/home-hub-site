@@ -55,6 +55,12 @@ export function configureGoogleTags() {
   gtag("config", AW_ID, { allow_enhanced_conversions: true });
 }
 
+/** A click on a phone or WhatsApp link, sent to GA4 only with consent. */
+export function trackContactClick(method: "phone" | "whatsapp", model?: string) {
+  if (typeof window === "undefined" || !analyticsAllowed(readCookieConsent())) return;
+  gtag("event", "contact_click", { method, ...(model ? { model } : {}) });
+}
+
 /** Fire after a successful contact / lead form submit. */
 export function trackLeadFormSubmit(details?: {
   model?: string;

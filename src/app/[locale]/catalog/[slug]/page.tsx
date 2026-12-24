@@ -30,6 +30,10 @@ export function generateStaticParams() {
   return locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }
 
+import { getContactInfo } from "@/lib/getContactInfo";
+import { whatsappProductHref } from "@/lib/showroomVisit";
+import { absoluteUrl } from "@/lib/site";
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/catalog/[slug]">) {
   const { locale: localeParam, slug } = await params;
   if (!isLocale(localeParam)) return {};
@@ -103,6 +107,12 @@ export default async function DoorPage({
           catalogModels={all}
           reviews={reviews}
           cartEnabled={checkout.cartEnabled}
+          whatsappHref={whatsappProductHref(
+            getContactInfo().phone,
+            locale,
+            model.name,
+            absoluteUrl(locale, `/catalog/${model.slug}`),
+          )}
           availabilityNote={availabilityLabel(
             normalizeAvailability(model.availability),
             locale,

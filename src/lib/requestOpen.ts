@@ -1,4 +1,4 @@
-export type RequestIntent = "model" | "project" | "general";
+export type RequestIntent = "model" | "project" | "general" | "visit";
 
 export type RequestOpenOptions = {
   /** Which lead copy to show in the form */

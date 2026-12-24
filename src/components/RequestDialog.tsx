@@ -54,7 +54,7 @@ export function RequestDialog({
         <div className="contact-sheet-handle" aria-hidden />
         <div className="contact-sheet-header">
           <h2 id="contact-sheet-title" className="contact-sheet-title">
-            {r.dialogTitle}
+            {options.intent === "visit" ? r.visitTitle : r.dialogTitle}
           </h2>
           <button
             type="button"

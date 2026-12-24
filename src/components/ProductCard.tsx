@@ -8,6 +8,7 @@ import { formatPublishedPrice } from "@/lib/formatPrice";
 import { localePath, type Locale } from "@/lib/i18n";
 import { pickGalleryAlt } from "@/lib/imageAlt";
 import { mediaUrl } from "@/lib/mediaUrl";
+import { productBadges } from "@/lib/productFeatures";
 import { ArrowIcon } from "./ArrowIcon";
 import { rememberCatalogReturn } from "./BackToCatalogButton";
 import { SaveModelToggle } from "./SaveModelToggle";
@@ -37,6 +38,7 @@ export function ProductCard({
     withFromPrefix: true,
     fromLabel: priceFromLabel,
   });
+  const badges = productBadges(model, locale);
   const hasCarousel = lastIndex > 0;
   const [slideIndex, setSlideIndex] = useState(0);
 
@@ -170,6 +172,13 @@ export function ProductCard({
         <p className="mt-1.5 text-caption text-muted md:mt-2">
           {model.material} · {model.finish}
         </p>
+        {badges.length > 0 ? (
+          <ul className="product-badges">
+            {badges.map((badge) => (
+              <li key={badge}>{badge}</li>
+            ))}
+          </ul>
+        ) : null}
         <div className="swatch-row">
           <span className="product-details-link">{detailsLabel}</span>
         </div>

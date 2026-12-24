@@ -1,5 +1,7 @@
 import type { DoorCategory, DoorModel } from "@/data/models";
 import { isPricePublished } from "@/lib/formatPrice";
+import { matchesFeatures, type FeatureKey } from "@/lib/productFeatures";
+import { matchesSearch } from "@/lib/productSearch";
 
 export const CATALOG_PRICE_STEP = 1_000;
 
@@ -16,6 +18,7 @@ export type CatalogFilterState = {
   priceMax: number;
   material: string;
   colorHex: "all" | string;
+  features: FeatureKey[];
 };
 
 export type CatalogColorFilterOption = {
@@ -50,6 +53,7 @@ export function createDefaultCatalogFilters(bounds: CatalogPriceBounds | null): 
     priceMax: bounds?.max ?? 0,
     material: "all",
     colorHex: "all",
+    features: [],
   };
 }
 
@@ -92,8 +96,6 @@ export function filterCatalogModels(
   searchQuery: string,
   filters: CatalogFilterState,
 ): DoorModel[] {
-  const q = searchQuery.trim().toLowerCase();
-
   return models.filter((model) => {
     if (filters.category !== "all" && model.category !== filters.category) return false;
     if (filters.subcategory !== "all") {
@@ -111,21 +113,7 @@ export function filterCatalogModels(
       return false;
     }
 
-    if (!q) return true;
-
-    const haystack = [
-      model.name,
-      model.label,
-      model.subcategory?.name,
-      model.material,
-      model.finish,
-      model.hardware,
-      model.description,
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    return haystack.includes(q);
+    return matchesFeatures(model, filters.features) && matchesSearch(model, searchQuery);
   });
 }
 
@@ -139,5 +127,6 @@ export function countActiveCatalogFilters(
   if (isPriceFilterActive(filters, bounds)) count += 1;
   if (filters.material !== "all") count += 1;
   if (filters.colorHex !== "all") count += 1;
+  count += filters.features.length;
   return count;
 }

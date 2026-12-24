@@ -25,6 +25,7 @@ import {
   type CatalogSort,
 } from "@/lib/catalogQuery";
 import { localePath, type Locale } from "@/lib/i18n";
+import { FEATURE_KEYS, featureLabel, modelFeatures, type FeatureKey } from "@/lib/productFeatures";
 import {
   CategoryJumpBar,
   readCategoryJumpHeaderOffset,
@@ -199,6 +200,31 @@ export function CatalogProductGrid({
     },
     [lockedCategory, pathname, priceBounds, router],
   );
+
+  /** Only features that lead to at least one model from here. */
+  const featureOptions = useMemo(
+    () =>
+      FEATURE_KEYS.filter((key) => {
+        if (appliedFilters.features.includes(key)) return true;
+        const features = [...appliedFilters.features, key];
+        const matches = filterCatalogModels(models, searchQuery, { ...appliedFilters, features });
+        // Another floor pattern widens the list, so it must add something of its own.
+        return matches.some((model) => modelFeatures(model).includes(key));
+      }),
+    [models, searchQuery, appliedFilters],
+  );
+
+  function toggleFeature(key: FeatureKey) {
+    const active = appliedFilters.features.includes(key);
+    const next = {
+      ...appliedFilters,
+      features: active
+        ? appliedFilters.features.filter((item) => item !== key)
+        : [...appliedFilters.features, key],
+    };
+    setAppliedFilters(next);
+    syncUrl(searchQuery, next, sort);
+  }
 
   const activeFilterCount = countActiveCatalogFilters(appliedFilters, priceBounds);
   const hasActiveQuery = searchQuery.trim().length > 0 || activeFilterCount > 0;
@@ -534,6 +560,20 @@ export function CatalogProductGrid({
             </div>
           ) : null}
         </div>
+
+        {featureOptions.length > 0 ? (
+          <div className="catalog-category-track" role="group" aria-label={c.filterFeaturesLabel}>
+            {featureOptions.map((key) => (
+              <CatalogFilterChip
+                key={key}
+                active={appliedFilters.features.includes(key)}
+                onClick={() => toggleFeature(key)}
+              >
+                {featureLabel(key, locale)}
+              </CatalogFilterChip>
+            ))}
+          </div>
+        ) : null}
 
         <div className="catalog-controls-meta">
           {showCount ? (

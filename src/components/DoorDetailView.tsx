@@ -14,6 +14,7 @@ import type { ProductReview } from "@/lib/productReviewTypes";
 import { categoryPublicPath } from "@/lib/categoryDefaults";
 import { BackToCatalogButton } from "./BackToCatalogButton";
 import { BoverketGrantBlock } from "./BoverketGrantBlock";
+import { WhatsAppIcon } from "./ContactMessengers";
 import { DoorRequestPill } from "./DoorRequestPill";
 import { PhotoGalleryModal } from "./PhotoGalleryModal";
 import { ProductCard } from "./ProductCard";
@@ -32,6 +33,7 @@ export function DoorDetailView({
   reviews = [],
   cartEnabled = true,
   availabilityNote,
+  whatsappHref,
 }: {
   locale: Locale;
   dict: Dictionary;
@@ -42,6 +44,7 @@ export function DoorDetailView({
   cartEnabled?: boolean;
   /** Built on the server, because it contains an estimated date. */
   availabilityNote: string;
+  whatsappHref: string;
 }) {
   const c = dict.catalog;
   const d = dict.doorPage;
@@ -268,6 +271,22 @@ export function DoorDetailView({
                 className="door-cta door-cta--secondary"
               />
             ) : null}
+            <DoorRequestPill
+              label={d.bookVisit}
+              modelName={model.name}
+              intent="visit"
+              className="door-cta door-cta--secondary"
+            />
+            <a
+              href={whatsappHref}
+              className="door-whatsapp"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-model={model.slug}
+            >
+              <WhatsAppIcon />
+              {d.whatsapp}
+            </a>
           </div>
         </div>
       </div>
