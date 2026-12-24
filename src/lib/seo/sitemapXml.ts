@@ -213,7 +213,7 @@ export function buildImagesSitemapXml(): string {
         priority: "0.9",
         images: [
           {
-            loc: absoluteMediaUrl("/images/hero.png"),
+            loc: absoluteMediaUrl("/images/og-home-hub.jpg"),
             title: heroTitle,
             caption: heroTitle,
           },

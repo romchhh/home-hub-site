@@ -12,8 +12,22 @@ const nextConfig: NextConfig = {
     // Marks this install as the security-advisory upgrade path (16.4.0 → 16.4.2).
     agentUpgrade: "security",
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [{ key: "Strict-Transport-Security", value: "max-age=31536000" }],
+      },
+    ];
+  },
   async redirects() {
     return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.home-hub.se" }],
+        destination: "https://home-hub.se/:path*",
+        statusCode: 301,
+      },
       {
         source: "/",
         destination: "/sv",

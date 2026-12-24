@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isAdminDbEnabled } from "@/lib/adminDbEnabled";
+import { getRedirectRules, isPublishedProductSlug } from "@/lib/admin/queries";
 import { defaultLocale, isLocale } from "@/lib/i18n";
+import { resolveRedirect } from "@/lib/redirects";
+import { getSiteUrl } from "@/lib/site";
 
 function isAdminAuthed(request: NextRequest): boolean {
   const authCookie = request.cookies.get("admin_auth");
@@ -17,7 +20,30 @@ function isAdminAuthed(request: NextRequest): boolean {
   }
 }
 
-export function middleware(request: NextRequest) {
+/** 301s that need the database: rules from /admin/redirects and old ?model=<slug> links. */
+function permanentRedirect(request: NextRequest): NextResponse | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const { pathname, searchParams } = request.nextUrl;
+  try {
+    const target = resolveRedirect(getRedirectRules(), pathname, searchParams);
+    if (target) return NextResponse.redirect(target, 301);
+
+    const slug = searchParams.get("model");
+    const catalog = pathname.match(/^\/(sv|en)\/catalog\/?$/);
+    if (slug && catalog && isPublishedProductSlug(slug)) {
+      const url = new URL(`/${catalog[1]}/catalog/${slug}`, getSiteUrl());
+      for (const [key, value] of searchParams) {
+        if (key !== "model") url.searchParams.append(key, value);
+      }
+      return NextResponse.redirect(url, 301);
+    }
+  } catch {
+    // A redirect lookup must never take the site down.
+  }
+  return null;
+}
+
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const adminDbOn = isAdminDbEnabled();
 
@@ -65,6 +91,11 @@ export function middleware(request: NextRequest) {
     pathname.includes(".")
   ) {
     return NextResponse.next();
+  }
+
+  if (adminDbOn) {
+    const redirect = permanentRedirect(request);
+    if (redirect) return redirect;
   }
 
   const segment = pathname.split("/")[1];
