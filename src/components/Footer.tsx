@@ -3,6 +3,7 @@ import type { Dictionary } from "@/dictionaries";
 import type { ContactInfo } from "@/lib/contactInfo";
 import type { Locale } from "@/lib/i18n";
 import { localePath } from "@/lib/i18n";
+import { LANDING_PAGES } from "@/lib/landingPages";
 import { commercePath } from "@/lib/routes";
 import { CookieSettingsButton } from "./CookieSettingsButton";
 import { ContactInfoPanel } from "./ContactInfoPanel";
@@ -64,6 +65,11 @@ export function Footer({
             {links.filter(({ key }) => key !== "offers" || showOffers).map(({ key, path }) => (
               <Link key={key} href={localePath(locale, path || "/")}>
                 {n[key]}
+              </Link>
+            ))}
+            {LANDING_PAGES.map((page) => (
+              <Link key={page.key} href={localePath(locale, page.paths[locale])}>
+                {page.copy[locale].breadcrumb}
               </Link>
             ))}
           </nav>

@@ -28,6 +28,14 @@ const nextConfig: NextConfig = {
         destination: "https://home-hub.se/:path*",
         statusCode: 301,
       },
+      ...[
+        { from: "innerdorrar", to: "interior" },
+        { from: "golv", to: "flooring" },
+      ].map(({ from, to }) => ({
+        source: `/:locale(sv|en)/${from}`,
+        destination: `/:locale/kategori/${to}`,
+        statusCode: 301 as const,
+      })),
       {
         source: "/",
         destination: "/sv",

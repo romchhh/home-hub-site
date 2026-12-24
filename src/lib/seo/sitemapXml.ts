@@ -2,6 +2,7 @@ import { getCatalogCategories, getModels } from "@/lib/catalog";
 import { getOfferCampaign } from "@/lib/getOfferCampaign";
 import { categoryPublicPath } from "@/lib/categoryDefaults";
 import { locales, type Locale } from "@/lib/i18n";
+import { LANDING_PAGES } from "@/lib/landingPages";
 import { absoluteMediaUrl } from "@/lib/seo/absoluteMedia";
 import { localizeAppPath } from "@/lib/routes";
 import { absoluteUrl, getSiteUrl, staticSeoPaths } from "@/lib/site";
@@ -102,6 +103,18 @@ export function buildPagesSitemapXml(): string {
           lastmod,
           changefreq: path === "" ? "weekly" : "monthly",
           priority: path === "" ? "1.0" : path === "/catalog" ? "0.9" : path === "/contact" ? "0.85" : "0.75",
+        }),
+      );
+    }
+    for (const page of LANDING_PAGES) {
+      const path = page.paths[locale as Locale];
+      entries.push(
+        urlEntry({
+          loc: absoluteUrl(locale as Locale, path),
+          path,
+          lastmod,
+          changefreq: "weekly",
+          priority: "0.88",
         }),
       );
     }
