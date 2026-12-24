@@ -18,8 +18,10 @@ export function CartLines({
   dict: Dictionary;
   compact?: boolean;
 }) {
-  const { items, setQuantity, removeItem, subtotal } = useCart();
+  const { ready, items, setQuantity, removeItem, subtotal } = useCart();
   const vat = vatFromInclusive(subtotal);
+
+  if (!ready) return <p className="cart-loading">{dict.cart.loading}</p>;
 
   if (items.length === 0) {
     return (

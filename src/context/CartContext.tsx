@@ -22,6 +22,8 @@ import {
 type AddCartItem = Omit<CartItem, "quantity"> & { quantity?: number };
 
 type CartContextValue = {
+  /** False until the saved cart has been read; an empty `items` means nothing before that. */
+  ready: boolean;
   items: CartItem[];
   itemCount: number;
   subtotal: number;
@@ -74,6 +76,8 @@ function subscribe(onStoreChange: () => void) {
   };
 }
 
+const subscribeNever = () => () => {};
+
 function commitItems(next: CartItem[]) {
   writeCart(next);
   cachedRaw = JSON.stringify(next);
@@ -89,6 +93,7 @@ export function CartProvider({
   cartEnabled: boolean;
 }) {
   const items = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
+  const ready = useSyncExternalStore(subscribeNever, () => true, () => false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const addItem = useCallback((item: AddCartItem) => {
@@ -131,6 +136,7 @@ export function CartProvider({
 
   const value = useMemo(
     () => ({
+      ready,
       items,
       itemCount: cartItemCount(items),
       subtotal: cartSubtotal(items),
@@ -143,7 +149,7 @@ export function CartProvider({
       removeItem,
       clearCart,
     }),
-    [items, cartEnabled, drawerOpen, addItem, setQuantity, removeItem, clearCart],
+    [ready, items, cartEnabled, drawerOpen, addItem, setQuantity, removeItem, clearCart],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

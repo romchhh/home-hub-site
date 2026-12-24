@@ -4872,6 +4872,17 @@ body.cookie-banner-open .floating-contact-wrap {
   padding: 1rem 1.25rem 1.5rem;
 }
 
+.cart-loading {
+  padding: 1.5rem 0;
+  color: var(--muted);
+}
+
+.checkout-lead-time {
+  margin-top: 0.85rem;
+  font-size: var(--font-body-sm);
+  color: var(--muted);
+}
+
 .cart-empty,
 .cart-unavailable {
   display: grid;

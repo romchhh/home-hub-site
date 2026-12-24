@@ -1,5 +1,4 @@
 import { useEffect, type RefObject } from "react";
-import { scrollToTopInstant } from "@/lib/scrollToTop";
 
 function centerThumbInTrack(
   track: HTMLElement,
@@ -20,9 +19,6 @@ export function useDoorGalleryScroll(
   slug: string,
 ) {
   useEffect(() => {
-    window.history.replaceState(null, "", window.location.pathname);
-    scrollToTopInstant();
-
     const hero = heroRef.current;
     const track = thumbRef.current;
     hero?.scrollTo({ left: 0, behavior: "auto" });
