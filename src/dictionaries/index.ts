@@ -18,6 +18,7 @@ const sv = {
     catalog: "Våra produkter",
     offers: "Aktuell kampanj",
     projects: "Referenser",
+    catalogs: "Kataloger",
     services: "Tjänster",
     contact: "Kontakt",
     contactCta: "Kontakta oss",
@@ -129,6 +130,18 @@ const sv = {
     lead: "Vi har tagit emot ditt meddelande och återkommer så snart vi kan.",
     body: "Om du vill komplettera med mått, ritningar eller bilder — svara gärna på vårt mejl eller ring showroomet.",
     backHome: "Tillbaka till startsidan",
+  },
+  pdfCatalogs: {
+    metaTitle: "Kataloger – dörrar, golv och handtag som PDF",
+    metaDescription:
+      "Bläddra i Home Hubs kataloger över dörrar och golv och i våra märken av designhandtag. Läs direkt i webbläsaren eller ladda ner som PDF.",
+    title: "Kataloger",
+    titleEm: "att bläddra i.",
+    lead: "Läs i lugn och ro hemma och ta med dina frågor till showroomet.",
+    empty: "Katalogerna läggs upp inom kort. Hör av dig om du vill ha material redan nu.",
+    groups: { homehub: "Dörrar och golv", handles: "Designhandtag" },
+    view: "Öppna",
+    download: "Ladda ner PDF",
   },
   landing: {
     quote: "Begär offert",
@@ -718,6 +731,7 @@ const en: Dictionary = {
     catalog: "Our products",
     offers: "Current campaign",
     projects: "References",
+    catalogs: "Catalogues",
     services: "Services",
     contact: "Contact",
     contactCta: "Contact us",
@@ -829,6 +843,18 @@ const en: Dictionary = {
     lead: "We have received your message and will get back to you as soon as we can.",
     body: "If you want to add measurements, drawings or photos — reply to our email or call the showroom.",
     backHome: "Back to home",
+  },
+  pdfCatalogs: {
+    metaTitle: "Catalogues – doors, flooring and handles as PDF",
+    metaDescription:
+      "Browse Home Hub’s door and flooring catalogues and our designer handle brands. Read in the browser or download as PDF.",
+    title: "Catalogues",
+    titleEm: "to browse.",
+    lead: "Read at home in peace and quiet and bring your questions to the showroom.",
+    empty: "The catalogues will be added shortly. Get in touch if you would like material already now.",
+    groups: { homehub: "Doors and flooring", handles: "Designer handles" },
+    view: "Open",
+    download: "Download PDF",
   },
   landing: {
     quote: "Request a quote",

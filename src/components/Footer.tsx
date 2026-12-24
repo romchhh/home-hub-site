@@ -13,6 +13,7 @@ const links = [
   { key: "home", path: "" },
   { key: "offers", path: "/offers" },
   { key: "catalog", path: "/catalog" },
+  { key: "catalogs", path: "/kataloger" },
   { key: "services", path: "/services" },
   { key: "projects", path: "/projects" },
   { key: "partnerships", path: "/partnerships" },
@@ -33,8 +34,10 @@ export function Footer({
   dict,
   contact,
   showOffers,
+  showCatalogs,
 }: {
   showOffers: boolean;
+  showCatalogs: boolean;
   locale: Locale;
   dict: Dictionary;
   contact: ContactInfo;
@@ -62,7 +65,7 @@ export function Footer({
         <div className="footer-column footer-column--nav">
           <h2 className="footer-column-heading text-label">{f.navHeading}</h2>
           <nav className="footer-nav" aria-label={f.navHeading}>
-            {links.filter(({ key }) => key !== "offers" || showOffers).map(({ key, path }) => (
+            {links.filter(({ key }) => (key !== "offers" || showOffers) && (key !== "catalogs" || showCatalogs)).map(({ key, path }) => (
               <Link key={key} href={localePath(locale, path || "/")}>
                 {n[key]}
               </Link>

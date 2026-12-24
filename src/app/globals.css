@@ -5427,3 +5427,49 @@ body.cookie-banner-open .floating-contact-wrap {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ——— PDF catalogues ——— */
+.pdf-catalogs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1.75rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pdf-catalog-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--muted);
+}
+
+.pdf-catalog h3 {
+  font-size: var(--font-card);
+}
+
+.pdf-catalog p {
+  margin-top: 0.35rem;
+  font-size: var(--font-body-sm);
+  color: var(--muted);
+}
+
+.pdf-catalog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.pdf-catalog-actions a {
+  padding: 0.35rem 0;
+  font-size: var(--font-body-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
