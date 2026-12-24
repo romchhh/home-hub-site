@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n";
+import { landingByPath } from "@/lib/landingPages";
 
 export type CommerceRouteKey =
   | "cart"
@@ -61,6 +62,9 @@ export function localizeAppPath(locale: Locale, path: string): string {
   if (orderMatch) {
     return orderConfirmationPath(locale, decodeURIComponent(orderMatch[2]));
   }
+
+  const landing = landingByPath(normalized.replace(/\/$/, ""));
+  if (landing) return landing.paths[locale];
 
   const key = PATH_TO_KEY[normalized.replace(/\/$/, "") || "/"];
   if (key) return commercePath(locale, key);

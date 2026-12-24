@@ -130,6 +130,11 @@ const sv = {
     body: "Om du vill komplettera med mått, ritningar eller bilder — svara gärna på vårt mejl eller ring showroomet.",
     backHome: "Tillbaka till startsidan",
   },
+  landing: {
+    quote: "Begär offert",
+    showAll: "Visa alla {count} modeller",
+    faqTitle: "Vanliga frågor",
+  },
   search: {
     open: "Sök modeller",
     placeholder: "Sök dörr eller golv…",
@@ -824,6 +829,11 @@ const en: Dictionary = {
     lead: "We have received your message and will get back to you as soon as we can.",
     body: "If you want to add measurements, drawings or photos — reply to our email or call the showroom.",
     backHome: "Back to home",
+  },
+  landing: {
+    quote: "Request a quote",
+    showAll: "Show all {count} models",
+    faqTitle: "Common questions",
   },
   search: {
     open: "Search models",

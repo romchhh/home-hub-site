@@ -2,7 +2,10 @@ import { getAllModelSlugs, getCatalogCategories } from "@/lib/catalog";
 import { categoryPublicPath } from "@/lib/categoryDefaults";
 import { getContactInfo } from "@/lib/getContactInfo";
 import { getCrawlFiles } from "@/lib/getSiteContent";
+import { getOfferCampaign } from "@/lib/getOfferCampaign";
 import { locales } from "@/lib/i18n";
+import { LANDING_PAGES } from "@/lib/landingPages";
+import { localizeAppPath } from "@/lib/routes";
 import { absoluteUrl, getSiteUrl, schemaBrandName, staticSeoPaths } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +22,7 @@ export function GET() {
   }
 
   const base = getSiteUrl();
+  const showOffers = getOfferCampaign("sv").enabled;
   const contact = getContactInfo();
   const modelSlugs = getAllModelSlugs();
   const categories = getCatalogCategories("sv");
@@ -26,7 +30,7 @@ export function GET() {
     `# ${schemaBrandName}`,
     "",
     `> ${schemaBrandName} is a 140 m² showroom in Stockholm, Sweden specialising in entrance doors, apartment doors, interior doors, concealed doors and parquet flooring.`,
-    "> Showroom in Sundbyberg. Languages: Swedish (default), English.",
+    "> Showroom in Sundbyberg. This website is published in Swedish (default) and English.",
     "",
     "## Canonical site",
     base,
@@ -55,10 +59,16 @@ export function GET() {
     ...locales.flatMap((locale) =>
       staticSeoPaths
         .filter((path) => path !== "/catalog/saved" && path !== "/tack")
+        .filter((path) => path !== "/offers" || showOffers)
         .map((path) => {
           const label = path === "" ? "Home" : path.slice(1);
-          return `- ${label} (${locale}): ${absoluteUrl(locale, path)}`;
+          return `- ${label} (${locale}): ${absoluteUrl(locale, localizeAppPath(locale, path))}`;
         }),
+    ),
+    ...locales.flatMap((locale) =>
+      LANDING_PAGES.map(
+        (page) => `- ${page.copy[locale].breadcrumb} (${locale}): ${absoluteUrl(locale, page.paths[locale])}`,
+      ),
     ),
     "",
     "## Categories",

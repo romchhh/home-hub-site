@@ -5376,3 +5376,54 @@ body.cookie-banner-open .floating-contact-wrap {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+/* ——— Landing pages ——— */
+.landing-intro {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.landing-price {
+  font-size: var(--font-card);
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.landing-actions .door-cta {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+.landing-notice {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  font-weight: 500;
+}
+
+.landing-models-title {
+  margin-bottom: 1.5rem;
+}
+
+.landing-all-link {
+  display: inline-block;
+  margin-top: 1.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.landing-booking {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 40rem;
+}
+
+@media (min-width: 900px) {
+  .landing-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
