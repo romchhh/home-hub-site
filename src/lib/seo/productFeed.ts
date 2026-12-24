@@ -3,11 +3,18 @@ import { isPricePublished } from "@/lib/formatPrice";
 import { getCheckoutSettings } from "@/lib/getCheckoutSettings";
 import { absoluteMediaUrl } from "@/lib/seo/absoluteMedia";
 import {
+  estimatedReadyDate,
+  HANDLING_DAYS_MAX,
+  HANDLING_DAYS_MIN,
+  TRANSIT_DAYS_MAX,
+  TRANSIT_DAYS_MIN,
+} from "@/lib/leadTime";
+import {
   MERCHANT_SHIPPING_COUNTRY,
   MERCHANT_SHIPPING_SERVICE,
   merchantShippingPriceSek,
 } from "@/lib/seo/merchantFeed";
-import { merchantAvailability, normalizeAvailability } from "@/lib/availability";
+import { needsAvailabilityDate, normalizeAvailability } from "@/lib/availability";
 import { absoluteUrl, getSiteUrl, schemaBrandName, siteName } from "@/lib/site";
 import type { Locale } from "@/lib/i18n";
 
@@ -46,6 +53,8 @@ export function buildGoogleProductFeedXml(locale: Locale = "sv"): string {
   const models = getModels(locale);
   const base = getSiteUrl();
   const now = new Date().toUTCString();
+  const readyDate = `${estimatedReadyDate().toISOString().slice(0, 10)}T12:00+0100`;
+  const shippingPrice = merchantShippingPriceSek(getCheckoutSettings());
   const title =
     locale === "sv"
       ? `${siteName} — produktkatalog`
@@ -69,8 +78,24 @@ export function buildGoogleProductFeedXml(locale: Locale = "sv"): string {
         .join(" — ")
         .slice(0, 5000);
 
-      const shippingPrice = merchantShippingPriceSek().toFixed(2);
-      const availability = merchantAvailability(normalizeAvailability(model.availability));
+      const availability = normalizeAvailability(model.availability);
+      const waits = needsAvailabilityDate(availability);
+      const times = waits
+        ? `
+        <g:min_handling_time>${HANDLING_DAYS_MIN}</g:min_handling_time>
+        <g:max_handling_time>${HANDLING_DAYS_MAX}</g:max_handling_time>
+        <g:min_transit_time>${TRANSIT_DAYS_MIN}</g:min_transit_time>
+        <g:max_transit_time>${TRANSIT_DAYS_MAX}</g:max_transit_time>`
+        : "";
+      const shipping =
+        shippingPrice === null
+          ? ""
+          : `      <g:shipping>
+        <g:country>${MERCHANT_SHIPPING_COUNTRY}</g:country>
+        <g:service>${MERCHANT_SHIPPING_SERVICE}</g:service>
+        <g:price>${shippingPrice.toFixed(2)} SEK</g:price>${times}
+      </g:shipping>
+`;
 
       return `    <item>
       <g:id>${escapeXml(model.slug)}</g:id>
@@ -79,7 +104,7 @@ export function buildGoogleProductFeedXml(locale: Locale = "sv"): string {
       <g:link>${escapeXml(link)}</g:link>
       <g:image_link>${escapeXml(image)}</g:image_link>
 ${additional ? `${additional}\n` : ""}      <g:availability>${availability}</g:availability>
-      <g:price>${model.priceSek.toFixed(2)} SEK</g:price>
+${waits ? `      <g:availability_date>${readyDate}</g:availability_date>\n` : ""}      <g:price>${model.priceSek.toFixed(2)} SEK</g:price>
       <g:brand>${escapeXml(schemaBrandName)}</g:brand>
       <g:condition>new</g:condition>
       <g:product_type>${escapeXml(productType(model.category, locale))}</g:product_type>
@@ -87,12 +112,7 @@ ${additional ? `${additional}\n` : ""}      <g:availability>${availability}</g:a
         model.category === "flooring" ? "632" : "464"
       }</g:google_product_category>
       <g:identifier_exists>false</g:identifier_exists>
-      <g:shipping>
-        <g:country>${MERCHANT_SHIPPING_COUNTRY}</g:country>
-        <g:service>${MERCHANT_SHIPPING_SERVICE}</g:service>
-        <g:price>${shippingPrice} SEK</g:price>
-      </g:shipping>
-      <g:custom_label_0>${escapeXml(model.category)}</g:custom_label_0>
+${shipping}      <g:custom_label_0>${escapeXml(model.category)}</g:custom_label_0>
       <g:custom_label_1>${escapeXml(model.label)}</g:custom_label_1>
     </item>`;
     })

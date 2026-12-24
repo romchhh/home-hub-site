@@ -15,6 +15,7 @@ import { CartProvider } from "@/context/CartContext";
 import { RequestProvider } from "@/context/RequestContext";
 import { SavedItemsProvider } from "@/context/SavedItemsContext";
 import { getDictionary } from "@/dictionaries";
+import { getOfferCampaign } from "@/lib/getOfferCampaign";
 import { getCheckoutSettings } from "@/lib/getCheckoutSettings";
 import { getContactInfo } from "@/lib/getContactInfo";
 import { getActiveCampaignBanners } from "@/lib/getSiteContent";
@@ -43,6 +44,7 @@ export default async function LocaleLayout({
   const contact = getContactInfo();
   const checkout = getCheckoutSettings();
   const campaigns = getActiveCampaignBanners();
+  const showOffers = getOfferCampaign(locale).enabled;
 
   return (
     <RequestProvider dict={dict} messengers={contact.messengers}>
@@ -61,11 +63,11 @@ export default async function LocaleLayout({
               websiteJsonLd(locale),
             ]}
           />
-          <Header locale={locale} dict={dict} />
+          <Header locale={locale} dict={dict} showOffers={showOffers} />
           <main lang={locale === "en" ? "en-GB" : "sv-SE"} className="page-gutter-x flex-1">
             {children}
           </main>
-          <Footer locale={locale} dict={dict} contact={contact} />
+          <Footer locale={locale} dict={dict} contact={contact} showOffers={showOffers} />
           <FloatingContactButton locale={locale} dict={dict} />
           <CookieConsentBanner locale={locale} dict={dict} />
           <CartDrawer locale={locale} dict={dict} />

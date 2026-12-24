@@ -72,8 +72,8 @@ export function buildCustomerOrderEmail(order: StoredOrder, replyTo: string): Or
     ...orderLines(order, locale),
     "",
     sv
-      ? "Vi går igenom beställningen och kontaktar dig med orderbekräftelse och leveranstid. Därefter skickar vi fakturan via e-post. Du behöver inte betala något nu."
-      : "We will review the order and contact you with an order confirmation and delivery time. The invoice is then sent by email. You do not need to pay anything now.",
+      ? "Vi går igenom beställningen och kontaktar dig med orderbekräftelse. Beräknad leveranstid är 6–10 veckor från orderbekräftelsen. Därefter skickar vi fakturan via e-post. Du behöver inte betala något nu."
+      : "We will review the order and contact you with an order confirmation. The estimated delivery time is 6–10 weeks from the order confirmation. The invoice is then sent by email. You do not need to pay anything now.",
     "",
     sv
       ? `Har du frågor eller stämmer något inte? Svara på det här mejlet eller skriv till ${replyTo}.`

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import type { Dictionary } from "@/dictionaries";
-import type { PublicDeliveryOption } from "@/lib/checkoutSettings";
+import { deliveryForPostalCode, type PublicDeliveryOption } from "@/lib/checkoutSettings";
 import { formatDoorPrice } from "@/lib/formatPrice";
 import { trackMetaPurchase } from "@/lib/metaPixel";
 import { localePath, type Locale } from "@/lib/i18n";
@@ -52,7 +52,11 @@ export function CheckoutForm({
     note: "",
   });
 
-  const selected = deliveryOptions.find((option) => option.id === deliveryMethod);
+  // Until a postal code is typed the Stockholm price is shown; the note explains the area.
+  const options = form.postalCode.trim()
+    ? deliveryOptions.map((option) => deliveryForPostalCode(option, form.postalCode))
+    : deliveryOptions;
+  const selected = options.find((option) => option.id === deliveryMethod);
   const shippingSek = selected?.priceConfirmed ? selected.priceSek ?? 0 : 0;
   const total = subtotal + shippingSek;
   const vat = vatFromInclusive(total);
@@ -183,7 +187,7 @@ export function CheckoutForm({
         <section className="checkout-card">
           <h2>{c.delivery}</h2>
           <div className="checkout-options">
-            {deliveryOptions.map((option) => (
+            {options.map((option) => (
               <label key={option.id} className="checkout-option">
                 <input
                   type="radio"

@@ -31,7 +31,9 @@ export function Footer({
   locale,
   dict,
   contact,
+  showOffers,
 }: {
+  showOffers: boolean;
   locale: Locale;
   dict: Dictionary;
   contact: ContactInfo;
@@ -59,7 +61,7 @@ export function Footer({
         <div className="footer-column footer-column--nav">
           <h2 className="footer-column-heading text-label">{f.navHeading}</h2>
           <nav className="footer-nav" aria-label={f.navHeading}>
-            {links.map(({ key, path }) => (
+            {links.filter(({ key }) => key !== "offers" || showOffers).map(({ key, path }) => (
               <Link key={key} href={localePath(locale, path || "/")}>
                 {n[key]}
               </Link>

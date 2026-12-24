@@ -1,4 +1,5 @@
 import { getCatalogCategories, getModels } from "@/lib/catalog";
+import { getOfferCampaign } from "@/lib/getOfferCampaign";
 import { categoryPublicPath } from "@/lib/categoryDefaults";
 import { locales, type Locale } from "@/lib/i18n";
 import { absoluteMediaUrl } from "@/lib/seo/absoluteMedia";
@@ -87,11 +88,13 @@ ${children
 }
 
 export function buildPagesSitemapXml(): string {
+  const showOffers = getOfferCampaign("sv").enabled;
   const lastmod = new Date().toISOString();
   const entries: string[] = [];
 
   for (const locale of locales) {
     for (const path of indexableStaticPaths) {
+      if (path === "/offers" && !showOffers) continue;
       entries.push(
         urlEntry({
           loc: absoluteUrl(locale as Locale, localizeAppPath(locale as Locale, path)),

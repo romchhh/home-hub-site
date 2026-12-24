@@ -1,5 +1,7 @@
 /** Editable campaign copy for /offers (persisted in site_settings). */
 export type OfferCampaignStored = {
+  /** Off: no menu link, not in the sitemap, and /offers leads to the catalogue. */
+  enabled: boolean;
   titleSv: string;
   titleEmSv: string;
   paragraphsSv: string;
@@ -9,27 +11,23 @@ export type OfferCampaignStored = {
 };
 
 export type OfferCampaignContent = {
+  enabled: boolean;
   title: string;
   titleEm: string;
   paragraphs: string[];
 };
 
 export const defaultOfferCampaignStored: OfferCampaignStored = {
+  enabled: false,
   titleSv: "Öppningserbjudande –",
   titleEmSv: "fira med oss!",
   paragraphsSv: [
     "Vi öppnar dörrarna till Home Hub i Stockholm och vill fira det tillsammans med dig.",
-    "Under hela november erbjuder vi 10% rabatt på hela sortimentet — ytterdörrar, innerdörrar och golv.",
-    "Det är ditt tillfälle att välja bland exklusiva produkter från noggrant utvalda tillverkare — till ett extra förmånligt pris.",
-    "Missa inte chansen. Erbjudandet gäller endast i november.",
   ].join("\n\n"),
   titleEn: "Opening offer –",
   titleEmEn: "celebrate with us!",
   paragraphsEn: [
     "We are opening the doors to Home Hub in Stockholm and want to celebrate with you.",
-    "Throughout November we offer 10% off the entire range — entrance doors, interior doors and flooring.",
-    "This is your chance to choose from exclusive products by carefully selected manufacturers — at an extra favourable price.",
-    "Do not miss it. The offer is valid in November only.",
   ].join("\n\n"),
 };
 
@@ -45,7 +43,9 @@ export function mergeOfferCampaignStored(
 ): OfferCampaignStored {
   const base = { ...defaultOfferCampaignStored };
   if (!partial) return base;
+  base.enabled = partial.enabled === true;
   for (const key of Object.keys(base) as (keyof OfferCampaignStored)[]) {
+    if (key === "enabled") continue;
     const value = partial[key];
     if (value === undefined || value === null) continue;
     base[key] = String(value);
@@ -60,12 +60,14 @@ export function resolveOfferCampaign(
   const stored = mergeOfferCampaignStored(storedInput);
   if (locale === "en") {
     return {
+      enabled: stored.enabled,
       title: stored.titleEn.trim() || defaultOfferCampaignStored.titleEn,
       titleEm: stored.titleEmEn.trim() || defaultOfferCampaignStored.titleEmEn,
       paragraphs: splitParagraphs(stored.paragraphsEn),
     };
   }
   return {
+    enabled: stored.enabled,
     title: stored.titleSv.trim() || defaultOfferCampaignStored.titleSv,
     titleEm: stored.titleEmSv.trim() || defaultOfferCampaignStored.titleEmSv,
     paragraphs: splitParagraphs(stored.paragraphsSv),

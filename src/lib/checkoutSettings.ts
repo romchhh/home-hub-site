@@ -5,7 +5,7 @@ export type CheckoutSettingsStored = {
   pickupLabelSv: string;
   pickupLabelEn: string;
   deliveryEnabled: boolean;
-  /** null = fee confirmed in order confirmation; never invent a shipping price. */
+  /** Home delivery within Greater Stockholm. null = fee confirmed in order confirmation. */
   deliveryPriceSek: number | null;
   deliveryLabelSv: string;
   deliveryLabelEn: string;
@@ -23,13 +23,13 @@ export const defaultCheckoutSettings: CheckoutSettingsStored = {
   pickupLabelSv: "Upphämtning i showroom – Fredensvägen 4C, Sundbyberg",
   pickupLabelEn: "Showroom pickup – Fredensvägen 4C, Sundbyberg",
   deliveryEnabled: true,
-  deliveryPriceSek: null,
+  deliveryPriceSek: 750,
   deliveryLabelSv: "Hemleverans",
   deliveryLabelEn: "Home delivery",
   deliveryNoteSv:
-    "Leveranskostnaden beror på orderns storlek och bekräftas i offert eller orderbekräftelse.",
+    "Priset gäller Storstockholm (postnummer som börjar på 1). Till övriga Sverige bekräftar vi leveranskostnaden innan leverans.",
   deliveryNoteEn:
-    "The delivery cost depends on the size of the order and is confirmed in the quote or order confirmation.",
+    "The price applies to Greater Stockholm (postal codes starting with 1). For the rest of Sweden we confirm the delivery cost before delivery.",
   invoiceDays: 14,
   invoiceNoteSv:
     "Faktura skickas via e-post efter orderbekräftelse (betalningsvillkor 14 dagar).",
@@ -125,6 +125,21 @@ export function publicDeliveryOptions(
     });
   }
   return options;
+}
+
+/** Greater Stockholm: postal codes 100 00–199 99. */
+export function isStockholmPostalCode(value: string): boolean {
+  return /^(SE-?)?1\d{4}$/i.test(value.replace(/\s/g, ""));
+}
+
+/** The fixed home delivery price holds in Stockholm only; elsewhere it is confirmed later. */
+export function deliveryForPostalCode(
+  option: PublicDeliveryOption,
+  postalCode: string,
+): PublicDeliveryOption {
+  if (option.id !== "delivery" || !option.priceConfirmed) return option;
+  if (isStockholmPostalCode(postalCode)) return option;
+  return { ...option, priceSek: null, priceConfirmed: false };
 }
 
 export function defaultDeliveryMethod(

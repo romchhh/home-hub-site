@@ -4,11 +4,11 @@ import { OffersActions } from "@/components/OffersActions";
 import { PageHead } from "@/components/PageHead";
 import { getDictionary } from "@/dictionaries";
 import { getOfferCampaign } from "@/lib/getOfferCampaign";
-import { isLocale, type Locale } from "@/lib/i18n";
+import { isLocale, localePath, type Locale } from "@/lib/i18n";
 import { generateLocalePageMetadata } from "@/lib/seo/generatePageMetadata";
 import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
 import { getSeoForPage } from "@/lib/seo/pageMeta";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +23,7 @@ export default async function OffersPage({ params }: PageProps<"/[locale]/offers
   const locale = localeParam as Locale;
   const dict = getDictionary(locale);
   const campaign = getOfferCampaign(locale);
+  if (!campaign.enabled) redirect(localePath(locale, "/catalog"));
   const o = dict.offers;
   const seo = getSeoForPage(locale, "offers");
 

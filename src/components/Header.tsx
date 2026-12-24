@@ -26,6 +26,7 @@ const navItems = [
 ] as const;
 
 type HeaderProps = {
+  showOffers: boolean;
   locale: Locale;
   dict: Dictionary;
 };
@@ -40,7 +41,7 @@ function MenuToggleIcon({ open }: { open: boolean }) {
   );
 }
 
-export function Header({ locale, dict }: HeaderProps) {
+export function Header({ locale, dict, showOffers }: HeaderProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { openRequest } = useRequest();
@@ -73,7 +74,7 @@ export function Header({ locale, dict }: HeaderProps) {
           className={`nav-panel ${menuOpen ? "nav-panel--open" : ""}`}
         >
           <div className="nav-panel-links">
-            {navItems.map(({ key, path }) => (
+            {navItems.filter(({ key }) => key !== "offers" || showOffers).map(({ key, path }) => (
               <Link
                 key={key}
                 href={hrefFor(path)}

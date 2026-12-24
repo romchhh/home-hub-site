@@ -31,6 +31,7 @@ export function DoorDetailView({
   catalogModels,
   reviews = [],
   cartEnabled = true,
+  availabilityNote,
 }: {
   locale: Locale;
   dict: Dictionary;
@@ -39,6 +40,8 @@ export function DoorDetailView({
   catalogModels: DoorModel[];
   reviews?: ProductReview[];
   cartEnabled?: boolean;
+  /** Built on the server, because it contains an estimated date. */
+  availabilityNote: string;
 }) {
   const c = dict.catalog;
   const d = dict.doorPage;
@@ -233,7 +236,7 @@ export function DoorDetailView({
           <h1 className="door-hero-title">{model.h1 || model.name}</h1>
           <p className="door-hero-price">{priceLabel || d.priceOnRequest}</p>
           <p className="door-hero-availability text-body-sm text-muted">
-            {d.availabilityNote}
+            {availabilityNote}
           </p>
           <p className="door-hero-lead text-body-sm text-muted">{model.description}</p>
           {showPaintNote ? (

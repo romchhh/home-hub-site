@@ -170,8 +170,6 @@ const sv = {
   },
   doorPage: {
     backToCatalog: "← Tillbaka till katalogen",
-    availabilityNote:
-      "Tillverkas på beställning – leveranstid bekräftas i offert vid beställning.",
     paintColorNote:
       "Dörren kan målas i valfri RAL- eller NCS-kulör. Kontakta oss så hjälper vi dig att välja.",
     colorLabel: "Välj färg",
@@ -256,9 +254,6 @@ const sv = {
     titleEm: "fira med oss!",
     paragraphs: [
       "Vi öppnar dörrarna till Home Hub i Stockholm och vill fira det tillsammans med dig.",
-      "Under hela november erbjuder vi 10% rabatt på hela sortimentet — ytterdörrar, innerdörrar och golv.",
-      "Det är ditt tillfälle att välja bland exklusiva produkter från noggrant utvalda tillverkare — till ett extra förmånligt pris.",
-      "Missa inte chansen. Erbjudandet gäller endast i november.",
     ],
     cta: "Förbered en förfrågan",
   },
@@ -442,8 +437,8 @@ const sv = {
       {
         title: "Leverans och montering",
         paragraphs: [
-          "Standardalternativet i kassan är kostnadsfri upphämtning i showroom på Fredensvägen 4C, Sundbyberg (0 kr). Hemleverans kan väljas när det alternativet är aktiverat. Leveranskostnaden beror på orderns storlek och bekräftas i offert eller orderbekräftelse.",
-          "Leverans- eller upphämtningstid bekräftas i orderbekräftelsen. Vi anger inget fast leveransdatum i kassan. Montering ingår endast om det uttryckligen avtalats.",
+          "Standardalternativet i kassan är kostnadsfri upphämtning i showroom på Fredensvägen 4C, Sundbyberg (0 kr). Hemleverans inom Storstockholm kostar 750 kr per order inklusive moms. Till övriga Sverige bekräftar vi leveranskostnaden innan leverans.",
+          "Beräknad leveranstid är 6–10 veckor från orderbekräftelsen. Exakt tid anges i orderbekräftelsen. Montering ingår endast om det uttryckligen avtalats.",
         ],
       },
       {
@@ -492,21 +487,21 @@ const sv = {
       {
         title: "Hemleverans",
         paragraphs: [
-          "Hemleverans kan väljas i kassan när alternativet är aktiverat. Leveranskostnaden beror på orderns storlek och bekräftas i offert eller orderbekräftelse. Vi lägger inte på en obekräftad fraktavgift i kassan.",
+          "Hemleverans inom Storstockholm (postnummer som börjar på 1) kostar 750 kr per order inklusive moms. Till övriga Sverige beror kostnaden på ort och orderns storlek och bekräftas innan leverans. Vi lägger inte på en obekräftad fraktavgift i kassan.",
           "Stora gods, till exempel dörrar, kan kräva leverans till tomtgräns eller lastkaj. Exakt leveranssätt anges i orderbekräftelsen.",
         ],
       },
       {
         title: "Leveranstid",
         paragraphs: [
-          "Leverans- eller upphämtningstid bekräftas i orderbekräftelsen efter att vi har gått igenom ordern. Vi lovar inget fast leveransdatum i kassan eller på produktsidan.",
+          "Våra dörrar och golv tillverkas på beställning. Beräknad leveranstid är 6–10 veckor från orderbekräftelsen, både för upphämtning och hemleverans. Exakt tid anges i orderbekräftelsen efter att vi har gått igenom ordern.",
           "När varan är klar för upphämtning eller avsändning kontaktar vi dig på den e-postadress eller det telefonnummer som angavs i beställningen.",
         ],
       },
       {
         title: "Fraktkostnad",
         paragraphs: [
-          "Upphämtning i showroom är 0 kr. Eventuell kostnad för hemleverans beror på orderns storlek och bekräftas innan leveransen genomförs.",
+          "Upphämtning i showroom är 0 kr. Hemleverans inom Storstockholm är 750 kr per order. Kostnaden för leverans till övriga Sverige bekräftas innan leveransen genomförs.",
           "Inga dolda avgifter tillkommer utöver vad som anges i kassan, offerten eller orderbekräftelsen, förutom ändringar som du själv begär.",
         ],
       },
@@ -665,7 +660,7 @@ const sv = {
     shipping: "Leverans / upphämtning",
     total: "Totalt",
     vatIncl: "inkl. 25 % moms",
-    pendingDelivery: "Leveranskostnaden beror på orderns storlek och bekräftas i orderbekräftelsen.",
+    pendingDelivery: "Leveranskostnaden till din ort bekräftas i orderbekräftelsen.",
     notFound: "Ordern hittades inte.",
     backHome: "Till startsidan",
   },
@@ -850,8 +845,6 @@ const en: Dictionary = {
   },
   doorPage: {
     backToCatalog: "← Back to catalogue",
-    availabilityNote:
-      "Made to order – delivery time is confirmed in the quote upon ordering.",
     paintColorNote:
       "The door can be painted in any RAL or NCS colour. Contact us and we will help you choose.",
     colorLabel: "Choose colour",
@@ -936,9 +929,6 @@ const en: Dictionary = {
     titleEm: "celebrate with us!",
     paragraphs: [
       "We are opening the doors to Home Hub in Stockholm and want to celebrate with you.",
-      "Throughout November we offer 10% off the entire range — entrance doors, interior doors and flooring.",
-      "This is your chance to choose from exclusive products by carefully selected manufacturers — at an extra favourable price.",
-      "Do not miss it. The offer is valid in November only.",
     ],
     cta: "Prepare an enquiry",
   },
@@ -1122,8 +1112,8 @@ const en: Dictionary = {
       {
         title: "Delivery and installation",
         paragraphs: [
-          "The default checkout option is free showroom pickup at Fredensvägen 4C, Sundbyberg (SEK 0). Home delivery can be selected when that option is enabled. The delivery cost depends on the size of the order and is confirmed in the quote or order confirmation.",
-          "The delivery or pickup time is confirmed in the order confirmation. Checkout does not promise a fixed delivery date. Installation is included only if expressly agreed.",
+          "The default checkout option is free showroom pickup at Fredensvägen 4C, Sundbyberg (SEK 0). Home delivery within Greater Stockholm costs SEK 750 per order including VAT. For the rest of Sweden we confirm the delivery cost before delivery.",
+          "The estimated delivery time is 6–10 weeks from the order confirmation. The exact time is stated in the order confirmation. Installation is included only if expressly agreed.",
         ],
       },
       {
@@ -1172,21 +1162,21 @@ const en: Dictionary = {
       {
         title: "Home delivery",
         paragraphs: [
-          "Home delivery can be selected at checkout when the option is enabled. The delivery cost depends on the size of the order and is confirmed in the quote or order confirmation. Checkout does not add an unconfirmed shipping fee.",
+          "Home delivery within Greater Stockholm (postal codes starting with 1) costs SEK 750 per order including VAT. For the rest of Sweden the cost depends on the location and the size of the order and is confirmed before delivery. Checkout does not add an unconfirmed shipping fee.",
           "Large goods such as doors may require delivery to the property boundary or a loading bay. The exact method is stated in the order confirmation.",
         ],
       },
       {
         title: "Delivery time",
         paragraphs: [
-          "The delivery or pickup time is confirmed in the order confirmation after we have reviewed the order. We do not promise a fixed delivery date at checkout or on the product page.",
+          "Our doors and floors are made to order. The estimated delivery time is 6–10 weeks from the order confirmation, for both pickup and home delivery. The exact time is stated in the order confirmation after we have reviewed the order.",
           "When the goods are ready for pickup or dispatch we contact you using the email address or phone number given in the order.",
         ],
       },
       {
         title: "Shipping cost",
         paragraphs: [
-          "Showroom pickup is SEK 0. Any home-delivery cost depends on the size of the order and is confirmed before delivery takes place.",
+          "Showroom pickup is SEK 0. Home delivery within Greater Stockholm is SEK 750 per order. The cost of delivery to the rest of Sweden is confirmed before delivery takes place.",
           "No hidden fees are added beyond what is stated at checkout, in the quote or in the order confirmation, except changes you request yourself.",
         ],
       },
@@ -1345,7 +1335,7 @@ const en: Dictionary = {
     shipping: "Delivery / pickup",
     total: "Total",
     vatIncl: "incl. 25% VAT",
-    pendingDelivery: "The delivery cost depends on the size of the order and is confirmed in the order confirmation.",
+    pendingDelivery: "The delivery cost to your location is confirmed in the order confirmation.",
     notFound: "The order could not be found.",
     backHome: "Back to home",
   },

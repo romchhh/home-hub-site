@@ -130,7 +130,7 @@ export default function SettingsForm({
         return;
       }
       if (data.offer_campaign) setOffer(data.offer_campaign);
-      setOfferMessage("Campaign text saved. Check /sv/offers and /en/offers.");
+      setOfferMessage("Campaign saved.");
     } catch {
       setOfferError("Failed to save");
     } finally {
@@ -155,6 +155,20 @@ export default function SettingsForm({
               line. Emphasised title part is shown in accent style.
             </p>
           </div>
+
+          <label className="flex items-start gap-3 text-sm text-gray-700">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={offer.enabled}
+              onChange={(e) => updateOffer("enabled", e.target.checked)}
+            />
+            <span>
+              Show the campaign on the site. When off, the menu link is hidden and
+              /offers leads to the catalogue. Check the text and dates before turning
+              it on.
+            </span>
+          </label>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">

@@ -101,7 +101,7 @@ const empty: ProductFormValues = {
   featured: false,
   published: true,
   purchasable: true,
-  availability: "in_stock",
+  availability: "backorder",
   meta_title_sv: "",
   meta_title_en: "",
   meta_description_sv: "",
@@ -231,7 +231,7 @@ export default function ProductForm({
         initial?.published === undefined ? true : Boolean(initial.published),
       purchasable:
         initial?.purchasable === undefined ? true : Boolean(initial.purchasable),
-      availability: initial?.availability || "in_stock",
+      availability: initial?.availability || "backorder",
     };
   });
 
@@ -543,7 +543,8 @@ export default function ProductForm({
               value={values.availability}
               onChange={(e) => set("availability", e.target.value)}
             >
-              <option value="in_stock">In stock / made to order</option>
+              <option value="backorder">Made to order (6–10 weeks)</option>
+              <option value="in_stock">In stock, ready to ship</option>
               <option value="preorder">Pre-order</option>
               <option value="out_of_stock">Out of stock</option>
             </select>
