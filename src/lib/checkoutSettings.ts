@@ -1,3 +1,4 @@
+import { depositTexts } from "@/lib/deposit";
 export type CheckoutSettingsStored = {
   cartEnabled: boolean;
   pickupEnabled: boolean;
@@ -31,11 +32,20 @@ export const defaultCheckoutSettings: CheckoutSettingsStored = {
   deliveryNoteEn:
     "The price applies to Greater Stockholm (postal codes starting with 1). For the rest of Sweden we confirm the delivery cost before delivery.",
   invoiceDays: 14,
-  invoiceNoteSv:
-    "Faktura skickas via e-post efter orderbekräftelse (betalningsvillkor 14 dagar).",
-  invoiceNoteEn:
-    "The invoice is sent by email after order confirmation (payment terms 14 days).",
+  invoiceNoteSv: depositTexts("sv").invoiceNote,
+  invoiceNoteEn: depositTexts("en").invoiceNote,
 };
+
+/** Earlier default texts. Settings saved in admin still hold them word for word. */
+const OLD_INVOICE_NOTES = [
+  "Faktura skickas via e-post efter orderbekräftelse (betalningsvillkor 14 dagar).",
+  "The invoice is sent by email after order confirmation (payment terms 14 days).",
+];
+
+function invoiceNote(value: unknown, fallback: string): string {
+  const text = asText(value, fallback);
+  return OLD_INVOICE_NOTES.includes(text) ? fallback : text;
+}
 
 function asBool(value: unknown, fallback: boolean): boolean {
   if (typeof value === "boolean") return value;
@@ -85,8 +95,8 @@ export function mergeCheckoutSettings(
     deliveryNoteSv: asText(partial.deliveryNoteSv, base.deliveryNoteSv),
     deliveryNoteEn: asText(partial.deliveryNoteEn, base.deliveryNoteEn),
     invoiceDays: Math.max(1, asNonNegInt(partial.invoiceDays, base.invoiceDays)),
-    invoiceNoteSv: asText(partial.invoiceNoteSv, base.invoiceNoteSv),
-    invoiceNoteEn: asText(partial.invoiceNoteEn, base.invoiceNoteEn),
+    invoiceNoteSv: invoiceNote(partial.invoiceNoteSv, base.invoiceNoteSv),
+    invoiceNoteEn: invoiceNote(partial.invoiceNoteEn, base.invoiceNoteEn),
   };
 }
 

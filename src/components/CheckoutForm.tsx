@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { DepositRows } from "@/components/DepositRows";
+import { depositTexts } from "@/lib/deposit";
 import type { Dictionary } from "@/dictionaries";
 import { deliveryForPostalCode, type PublicDeliveryOption } from "@/lib/checkoutSettings";
 import { formatDoorPrice } from "@/lib/formatPrice";
@@ -298,7 +300,11 @@ export function CheckoutForm({
               {formatDoorPrice(locale, total)} {c.vatIncl}
             </dd>
           </div>
+          <DepositRows locale={locale} totalSek={total} />
         </dl>
+        {selected && !selected.priceConfirmed ? (
+          <p className="checkout-lead-time">{depositTexts(locale).deliveryExtra}</p>
+        ) : null}
       </aside>
     </form>
   );

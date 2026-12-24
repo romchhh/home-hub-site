@@ -87,8 +87,6 @@ export function OrderConfirmationRoutePage({
   const locale = localeParam as Locale;
   const dict = getDictionary(locale);
   const order = getStoredOrderByNumber(decodeURIComponent(orderNumber));
-  const settings = getCheckoutSettings();
-  const invoiceNote = locale === "sv" ? settings.invoiceNoteSv : settings.invoiceNoteEn;
   if (!order) {
     return (
       <>
@@ -117,7 +115,6 @@ export function OrderConfirmationRoutePage({
           locale={locale}
           dict={dict}
           order={order}
-          invoiceNote={invoiceNote}
           leadTimeNote={
             order.items.some((item) => !inStock.includes(item.slug))
               ? leadTimeLabel(locale, orderDate(order.createdAt))

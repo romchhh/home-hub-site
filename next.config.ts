@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [{ key: "Strict-Transport-Security", value: "max-age=31536000" }],
       },
+      ...["orderbekraftelse", "order-confirmation"].map((path) => ({
+        source: `/:locale(sv|en)/${path}/:orderNumber`,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      })),
     ];
   },
   async redirects() {
