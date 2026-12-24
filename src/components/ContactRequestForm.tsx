@@ -11,6 +11,7 @@ import {
 } from "@/lib/requestOpen";
 import { trackLeadFormSubmit } from "@/lib/analytics";
 import { captureAttributionFromLocation } from "@/lib/attribution";
+import { firstVisitDate, SHOWROOM_OPENS_ON, visitTimes } from "@/lib/showroomVisit";
 import { ArrowIcon } from "./ArrowIcon";
 import { ContactMessengers } from "./ContactMessengers";
 
@@ -51,8 +52,16 @@ export function ContactRequestForm({
   const [sending, setSending] = useState(false);
   const [consent, setConsent] = useState(false);
   const formId = useId();
+  const isVisit = resolved.intent === "visit";
+  const [visitDate, setVisitDate] = useState("");
+  const times = visitTimes(visitDate);
+  const visitHint =
+    firstVisitDate() === SHOWROOM_OPENS_ON ? `${r.visitOpening} ${r.visitHint}` : r.visitHint;
 
   const lead = useMemo(() => {
+    if (resolved.intent === "visit") {
+      return resolved.model ? r.leadVisitNamed.replace("{model}", resolved.model) : r.leadVisit;
+    }
     if (resolved.intent === "model" && resolved.model) {
       return r.leadModelNamed.replace("{model}", resolved.model);
     }
@@ -67,6 +76,10 @@ export function ContactRequestForm({
     const data = new FormData(form);
     const model = (data.get("model") as string) || resolved.model || "";
     const source = (data.get("source") as string) || resolved.source || "";
+    const visit = isVisit
+      ? `${r.visitSummary}: ${data.get("visitDate")} ${data.get("visitTime")}`
+      : "";
+    const message = [visit, String(data.get("message") || "").trim()].filter(Boolean).join("\n\n");
     const attribution = captureAttributionFromLocation();
     setSending(true);
     setStatus("idle");
@@ -79,7 +92,7 @@ export function ContactRequestForm({
           phone: data.get("phone"),
           email: data.get("email"),
           model,
-          message: data.get("message"),
+          message,
           source,
           consent: data.get("consent") === "on",
           ...attribution,
@@ -171,6 +184,35 @@ export function ContactRequestForm({
         placeholder={r.emailPlaceholder}
         aria-label={r.emailLabel}
       />
+      {isVisit ? (
+        <div className="contact-visit-fields">
+          <label>
+            {r.visitDate}
+            <input
+              name="visitDate"
+              type="date"
+              required
+              min={firstVisitDate()}
+              className="contact-field"
+              value={visitDate}
+              onChange={(e) => setVisitDate(e.target.value)}
+            />
+          </label>
+          <label>
+            {r.visitTime}
+            <select name="visitTime" required className="contact-field" disabled={times.length === 0}>
+              {times.map((time) => (
+                <option key={time} value={time}>
+                  {time}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="contact-form-note" role="status">
+            {visitDate && times.length === 0 ? r.visitClosed : visitHint}
+          </p>
+        </div>
+      ) : null}
       <label className="sr-only" htmlFor={`${formId}-message`}>
         {r.messageLabel}
       </label>
@@ -192,7 +234,7 @@ export function ContactRequestForm({
         />
         <span>{r.consentLabel}</span>
       </label>
-      <button type="submit" className="contact-form-submit" disabled={sending || !consent}>
+      <button type="submit" className="contact-form-submit" disabled={sending || !consent || (isVisit && times.length === 0)}>
         <span>{sending ? "…" : r.submit}</span>
         <ArrowIcon className="contact-form-submit-arrow" />
       </button>

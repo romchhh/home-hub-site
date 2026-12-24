@@ -5,6 +5,8 @@ import {
   type CatalogPriceBounds,
 } from "@/lib/catalogFilter";
 
+import { isFeatureKey } from "@/lib/productFeatures";
+
 export type CatalogSort = "default" | "name" | "price-asc" | "price-desc";
 
 export type CatalogQueryState = {
@@ -44,6 +46,7 @@ export function parseCatalogQuery(
       subcategory: subcategory || "all",
       material,
       colorHex,
+      features: [...new Set((params.get("egenskaper") || "").split(",").filter(isFeatureKey))],
       priceMin: Number.isFinite(priceMin) ? priceMin : defaults.priceMin,
       priceMax: Number.isFinite(priceMax) ? priceMax : defaults.priceMax,
     },
@@ -65,6 +68,7 @@ export function catalogQueryToSearchParams(
   if (state.filters.subcategory !== "all") params.set("sub", state.filters.subcategory);
   if (state.filters.material !== "all") params.set("material", state.filters.material);
   if (state.filters.colorHex !== "all") params.set("color", state.filters.colorHex);
+  if (state.filters.features.length > 0) params.set("egenskaper", state.filters.features.join(","));
   if (bounds && state.filters.priceMin > defaults.priceMin) {
     params.set("priceMin", String(state.filters.priceMin));
   }

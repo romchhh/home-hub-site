@@ -7,10 +7,12 @@ export function DoorRequestPill({
   label,
   modelName,
   className = "",
+  intent = "model",
 }: {
   label: string;
   modelName: string;
   className?: string;
+  intent?: "model" | "visit";
 }) {
   const { openRequest } = useRequest();
   return (
@@ -18,9 +20,9 @@ export function DoorRequestPill({
       className={className}
       onClick={() =>
         openRequest({
-          intent: "model",
+          intent,
           model: modelName,
-          source: `Product page · ${modelName}`,
+          source: `${intent === "visit" ? "Showroom visit" : "Product page"} · ${modelName}`,
         })
       }
     >

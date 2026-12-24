@@ -83,6 +83,15 @@ const sv = {
     cta: "Prata om ditt projekt",
   },
   request: {
+    visitTitle: "Boka besök i showroomet",
+    leadVisit: "Välj en dag och tid som passar dig, så bekräftar vi besöket.",
+    leadVisitNamed: "Du vill titta på {model}. Välj en dag och tid som passar dig, så bekräftar vi besöket.",
+    visitDate: "Dag",
+    visitTime: "Tid",
+    visitOpening: "Showroomet öppnar måndag 11 januari 2027.",
+    visitHint: "Mån–fre 09–18, lör 10–15. Tiden är bokad när vi har bekräftat den.",
+    visitClosed: "Vi har stängt på söndagar. Välj gärna en annan dag.",
+    visitSummary: "Önskad besökstid",
     title: "Ditt rum.",
     titleEm: "Din idé.",
     dialogTitle: "Kontakta oss",
@@ -121,7 +130,15 @@ const sv = {
     body: "Om du vill komplettera med mått, ritningar eller bilder — svara gärna på vårt mejl eller ring showroomet.",
     backHome: "Tillbaka till startsidan",
   },
+  search: {
+    open: "Sök modeller",
+    placeholder: "Sök dörr eller golv…",
+    empty: "Vi hittar ingen modell med det namnet. Prova ett annat ord.",
+    failed: "Sökningen fungerar inte just nu. Försök igen om en stund.",
+    showAll: "Visa alla träffar",
+  },
   catalog: {
+    filterFeaturesLabel: "Egenskaper",
     breadcrumb: "Våra produkter",
     title: "Hitta din",
     titleEm: "dörr.",
@@ -169,6 +186,8 @@ const sv = {
     sortPriceDesc: "Pris: högst först",
   },
   doorPage: {
+    bookVisit: "Boka besök i showroomet",
+    whatsapp: "Fråga om modellen på WhatsApp",
     backToCatalog: "← Tillbaka till katalogen",
     paintColorNote:
       "Dörren kan målas i valfri RAL- eller NCS-kulör. Kontakta oss så hjälper vi dig att välja.",
@@ -759,6 +778,15 @@ const en: Dictionary = {
     cta: "Talk about your project",
   },
   request: {
+    visitTitle: "Book a showroom visit",
+    leadVisit: "Choose a day and time that suits you and we will confirm the visit.",
+    leadVisitNamed: "You would like to see {model}. Choose a day and time that suits you and we will confirm the visit.",
+    visitDate: "Day",
+    visitTime: "Time",
+    visitOpening: "The showroom opens on Monday 11 January 2027.",
+    visitHint: "Mon–Fri 09–18, Sat 10–15. Your time is booked once we have confirmed it.",
+    visitClosed: "We are closed on Sundays. Please choose another day.",
+    visitSummary: "Requested visit",
     title: "Your space.",
     titleEm: "Your idea.",
     dialogTitle: "Contact us",
@@ -797,7 +825,15 @@ const en: Dictionary = {
     body: "If you want to add measurements, drawings or photos — reply to our email or call the showroom.",
     backHome: "Back to home",
   },
+  search: {
+    open: "Search models",
+    placeholder: "Search doors or flooring…",
+    empty: "No model matches that name. Try another word.",
+    failed: "Search is not working right now. Please try again shortly.",
+    showAll: "Show all results",
+  },
   catalog: {
+    filterFeaturesLabel: "Features",
     breadcrumb: "Our products",
     title: "Find your",
     titleEm: "door.",
@@ -845,6 +881,8 @@ const en: Dictionary = {
     sortPriceDesc: "Price: high to low",
   },
   doorPage: {
+    bookVisit: "Book a showroom visit",
+    whatsapp: "Ask about this model on WhatsApp",
     backToCatalog: "← Back to catalogue",
     paintColorNote:
       "The door can be painted in any RAL or NCS colour. Contact us and we will help you choose.",

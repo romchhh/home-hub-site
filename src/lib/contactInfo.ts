@@ -87,6 +87,8 @@ export function formatPhoneDisplay(phone: string): string {
   const digits = phone.replace(/\D/g, "");
   if (digits.startsWith("46") && digits.length >= 10) {
     const national = digits.slice(2);
+    const mobile = national.match(/^(7\d)(\d{3})(\d{2})(\d{2})$/);
+    if (mobile) return `+46 ${mobile.slice(1).join(" ")}`;
     const withLeading = national.startsWith("0") ? national : `0${national}`;
     const rest = withLeading.slice(1);
     const groups: string[] = [];
