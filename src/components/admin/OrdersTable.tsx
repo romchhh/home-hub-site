@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ORDER_STATUSES, type StoredOrder } from "@/lib/orderTypes";
 
@@ -10,6 +10,8 @@ export default function OrdersTable({ initial }: { initial: StoredOrder[] }) {
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
   const [error, setError] = useState("");
+  const [savingId, setSavingId] = useState<number | null>(null);
+  const savingRef = useRef(false);
   const [openId, setOpenId] = useState<number | null>(null);
 
   const filtered = useMemo(() => {
@@ -27,15 +29,24 @@ export default function OrdersTable({ initial }: { initial: StoredOrder[] }) {
   }, [rows, filter, q]);
 
   async function setStatus(id: number, status: string) {
+    // The ref blocks a second event that arrives before React has re-rendered.
+    if (savingRef.current || rows.find((row) => row.id === id)?.status === status) return;
+    savingRef.current = true;
+    setSavingId(id);
     setError("");
-    const res = await fetch(`/api/admin/orders/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    if (!res.ok) {
+    try {
+      const res = await fetch(`/api/admin/orders/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) throw new Error();
+    } catch {
       setError("Failed to update status");
       return;
+    } finally {
+      savingRef.current = false;
+      setSavingId(null);
     }
     setRows((prev) =>
       prev.map((row) => (row.id === id ? { ...row, status: status as StoredOrder["status"] } : row)),
@@ -152,6 +163,8 @@ export default function OrdersTable({ initial }: { initial: StoredOrder[] }) {
                   <td className="px-4 py-3">
                     <select
                       value={row.status}
+                      disabled={savingId !== null}
+                      aria-label={`Status of ${row.orderNumber}`}
                       onChange={(e) => setStatus(row.id, e.target.value)}
                       className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs"
                     >

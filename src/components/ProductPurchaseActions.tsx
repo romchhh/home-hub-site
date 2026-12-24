@@ -32,7 +32,7 @@ export function ProductPurchaseActions({
   sticky?: boolean;
 }) {
   const router = useRouter();
-  const { addItem, openDrawer } = useCart();
+  const { items, addItem, openDrawer } = useCart();
   const [added, setAdded] = useState(false);
   const purchasable = canPurchaseProduct(cartEnabled, model);
   const ctaClass = sticky
@@ -79,7 +79,8 @@ export function ProductPurchaseActions({
         outline
         className={secondaryClass}
         onClick={() => {
-          addCurrent();
+          // Buying a door that is already in the cart must not order it twice.
+          if (!items.some((item) => item.slug === model.slug)) addCurrent();
           router.push(localePath(locale, commercePath(locale, "checkout")));
         }}
       >

@@ -20,6 +20,9 @@ type CheckoutFormProps = {
   cartEnabled: boolean;
   deliveryOptions: PublicDeliveryOption[];
   invoiceNote: string;
+  leadTimeNote: string;
+  /** Products that need no production time. */
+  inStockSlugs: string[];
 };
 
 export function CheckoutForm({
@@ -28,9 +31,11 @@ export function CheckoutForm({
   cartEnabled,
   deliveryOptions,
   invoiceNote,
+  leadTimeNote,
+  inStockSlugs,
 }: CheckoutFormProps) {
   const router = useRouter();
-  const { items, subtotal, clearCart } = useCart();
+  const { ready, items, subtotal, clearCart } = useCart();
   const c = dict.checkout;
   const defaultMethod =
     deliveryOptions.find((option) => option.id === "pickup")?.id ??
@@ -39,6 +44,7 @@ export function CheckoutForm({
   const [deliveryMethod, setDeliveryMethod] = useState(defaultMethod);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [placed, setPlaced] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
     name: "",
@@ -66,6 +72,8 @@ export function CheckoutForm({
     if (!selected.priceConfirmed) return c.deliveryPending;
     return formatDoorPrice(locale, selected.priceSek ?? 0);
   }, [c.deliveryPending, locale, selected]);
+
+  const madeToOrder = items.some((item) => !inStockSlugs.includes(item.slug));
 
   function update<K extends keyof typeof form>(key: K, value: string) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -102,6 +110,7 @@ export function CheckoutForm({
         return;
       }
       trackMetaPurchase(items, data.totalSek ?? subtotal, data.orderNumber);
+      setPlaced(true);
       clearCart();
       router.push(localePath(locale, orderConfirmationPath(locale, data.orderNumber)));
     } catch {
@@ -114,6 +123,9 @@ export function CheckoutForm({
   if (!cartEnabled) {
     return <p className="cart-unavailable">{dict.cart.unavailable}</p>;
   }
+
+  if (placed) return <p className="cart-loading" role="status">{c.submitting}</p>;
+  if (!ready) return <p className="cart-loading">{dict.cart.loading}</p>;
 
   if (items.length === 0) {
     return (
@@ -207,6 +219,7 @@ export function CheckoutForm({
               </label>
             ))}
           </div>
+          {madeToOrder ? <p className="checkout-lead-time">{leadTimeNote}</p> : null}
         </section>
 
         <section className="checkout-card">

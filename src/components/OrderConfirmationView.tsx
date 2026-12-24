@@ -11,11 +11,13 @@ export function OrderConfirmationView({
   dict,
   order,
   invoiceNote,
+  leadTimeNote,
 }: {
   locale: Locale;
   dict: Dictionary;
   order: StoredOrder;
   invoiceNote: string;
+  leadTimeNote: string | null;
 }) {
   const t = dict.orderConfirmation;
   return (
@@ -78,6 +80,7 @@ export function OrderConfirmationView({
       <section>
         <h2>{t.delivery}</h2>
         <p>{order.deliveryLabel}</p>
+        {leadTimeNote ? <p className="checkout-lead-time">{leadTimeNote}</p> : null}
       </section>
       <section>
         <h2>{t.customer}</h2>

@@ -600,6 +600,7 @@ const sv = {
     ],
   },
   cart: {
+    loading: "Laddar varukorgen…",
     title: "Varukorg",
     lead: "Justera antal, se moms och gå vidare till kassan.",
     empty: "Varukorgen är tom.",
@@ -1275,6 +1276,7 @@ const en: Dictionary = {
     ],
   },
   cart: {
+    loading: "Loading your cart…",
     title: "Cart",
     lead: "Adjust quantities, review VAT and continue to checkout.",
     empty: "Your cart is empty.",
