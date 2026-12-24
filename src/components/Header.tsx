@@ -19,6 +19,7 @@ const navItems = [
   { key: "home", path: "" },
   { key: "offers", path: "/offers" },
   { key: "catalog", path: "/catalog" },
+  { key: "catalogs", path: "/kataloger" },
   { key: "services", path: "/services" },
   { key: "projects", path: "/projects" },
   { key: "partnerships", path: "/partnerships" },
@@ -28,6 +29,7 @@ const navItems = [
 
 type HeaderProps = {
   showOffers: boolean;
+  showCatalogs: boolean;
   locale: Locale;
   dict: Dictionary;
 };
@@ -42,7 +44,7 @@ function MenuToggleIcon({ open }: { open: boolean }) {
   );
 }
 
-export function Header({ locale, dict, showOffers }: HeaderProps) {
+export function Header({ locale, dict, showOffers, showCatalogs }: HeaderProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { openRequest } = useRequest();
@@ -57,7 +59,7 @@ export function Header({ locale, dict, showOffers }: HeaderProps) {
   function isActive(path: string) {
     const href = hrefFor(path);
     if (path === "") return pathname === href || pathname === `${href}/`;
-    return pathname.startsWith(href);
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   function handleContact() {
@@ -75,7 +77,7 @@ export function Header({ locale, dict, showOffers }: HeaderProps) {
           className={`nav-panel ${menuOpen ? "nav-panel--open" : ""}`}
         >
           <div className="nav-panel-links">
-            {navItems.filter(({ key }) => key !== "offers" || showOffers).map(({ key, path }) => (
+            {navItems.filter(({ key }) => (key !== "offers" || showOffers) && (key !== "catalogs" || showCatalogs)).map(({ key, path }) => (
               <Link
                 key={key}
                 href={hrefFor(path)}

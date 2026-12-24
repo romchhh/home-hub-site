@@ -1,4 +1,5 @@
 import { getCatalogCategories, getModels } from "@/lib/catalog";
+import { getVisiblePdfCatalogs } from "@/lib/getPdfCatalogs";
 import { getOfferCampaign } from "@/lib/getOfferCampaign";
 import { categoryPublicPath } from "@/lib/categoryDefaults";
 import { locales, type Locale } from "@/lib/i18n";
@@ -90,6 +91,7 @@ ${children
 
 export function buildPagesSitemapXml(): string {
   const showOffers = getOfferCampaign("sv").enabled;
+  const showCatalogs = getVisiblePdfCatalogs().length > 0;
   const lastmod = new Date().toISOString();
   const entries: string[] = [];
 
@@ -103,6 +105,17 @@ export function buildPagesSitemapXml(): string {
           lastmod,
           changefreq: path === "" ? "weekly" : "monthly",
           priority: path === "" ? "1.0" : path === "/catalog" ? "0.9" : path === "/contact" ? "0.85" : "0.75",
+        }),
+      );
+    }
+    if (showCatalogs) {
+      entries.push(
+        urlEntry({
+          loc: absoluteUrl(locale as Locale, "/kataloger"),
+          path: "/kataloger",
+          lastmod,
+          changefreq: "monthly",
+          priority: "0.75",
         }),
       );
     }

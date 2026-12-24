@@ -39,6 +39,7 @@ const navItems: NavItem[] = [
   { name: "Categories", icon: <ListIcon />, path: "/admin/categories" },
   { name: "Site content", icon: <ListIcon />, path: "/admin/content" },
   { name: "SEO & tracking", icon: <SettingsIcon />, path: "/admin/seo" },
+  { name: "PDF catalogues", icon: <ListIcon />, path: "/admin/catalogs" },
   { name: "Redirects", icon: <ListIcon />, path: "/admin/redirects" },
   { name: "Inquiries", icon: <InboxIcon />, path: "/admin/inquiries" },
   { name: "Orders", icon: <OrdersIcon />, path: "/admin/orders" },

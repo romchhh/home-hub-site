@@ -26,6 +26,7 @@ import {
   type OfferCampaignStored,
 } from "@/lib/offerCampaign";
 import { categoryContentDefaults } from "@/lib/categoryDefaults";
+import { parsePdfCatalogs, type PdfCatalog } from "@/lib/pdfCatalogs";
 import { parseRedirectRules, type RedirectRule } from "@/lib/redirects";
 import {
   mergeAnalyticsSettings,
@@ -497,6 +498,7 @@ export const SETTING_SEO_PAGES = "seo_pages";
 export const SETTING_CRAWL_FILES = "crawl_files";
 
 const SETTING_REDIRECTS = "redirects";
+const SETTING_PDF_CATALOGS = "pdf_catalogs";
 
 function getSetting(key: string): string {
   const row = getDb()
@@ -593,6 +595,20 @@ export function setRedirectRules(input: unknown): RedirectRule[] {
   const rules = parseRedirectRules(input);
   setSetting(SETTING_REDIRECTS, JSON.stringify(rules));
   return rules;
+}
+
+export function getPdfCatalogsStored(): PdfCatalog[] {
+  try {
+    return parsePdfCatalogs(JSON.parse(getSetting(SETTING_PDF_CATALOGS) || "[]"));
+  } catch {
+    return [];
+  }
+}
+
+export function setPdfCatalogsStored(input: unknown): PdfCatalog[] {
+  const catalogs = parsePdfCatalogs(input);
+  setSetting(SETTING_PDF_CATALOGS, JSON.stringify(catalogs));
+  return catalogs;
 }
 
 export function isPublishedProductSlug(slug: string): boolean {
