@@ -887,7 +887,7 @@ const raw: {
       { hex: "#c8c8c8", name: ["Matt krom", "Matt chrome"] }
     ],
     description: ["Alum Wood med dold montering — grundad yta, klar för målning på plats eller i fabrik.", "Alum Wood concealed door — primed surface, ready for painting on site or at the factory."],
-    detailIntro: ["Alum Wood, grundad med kantlist. Leveranstid karm ca 14 dagar, blad ca 30 dagar. Ljudisolering 42 dB.", "Alum Wood, primed with edge trim. Lead time frame ~14 days, leaf ~30 days. Sound insulation 42 dB."],
+    detailIntro: ["Alum Wood, grundad med kantlist. Ljudisolering 42 dB.", "Alum Wood, primed with edge trim. Sound insulation 42 dB."],
     detailBullets: [
       {
         title: ["Dold montering", "Concealed installation"],

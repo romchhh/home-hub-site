@@ -254,9 +254,6 @@ const sv = {
     titleEm: "fira med oss!",
     paragraphs: [
       "Vi öppnar dörrarna till Home Hub i Stockholm och vill fira det tillsammans med dig.",
-      "Under hela november erbjuder vi 10% rabatt på hela sortimentet — ytterdörrar, innerdörrar och golv.",
-      "Det är ditt tillfälle att välja bland exklusiva produkter från noggrant utvalda tillverkare — till ett extra förmånligt pris.",
-      "Missa inte chansen. Erbjudandet gäller endast i november.",
     ],
     cta: "Förbered en förfrågan",
   },
@@ -932,9 +929,6 @@ const en: Dictionary = {
     titleEm: "celebrate with us!",
     paragraphs: [
       "We are opening the doors to Home Hub in Stockholm and want to celebrate with you.",
-      "Throughout November we offer 10% off the entire range — entrance doors, interior doors and flooring.",
-      "This is your chance to choose from exclusive products by carefully selected manufacturers — at an extra favourable price.",
-      "Do not miss it. The offer is valid in November only.",
     ],
     cta: "Prepare an enquiry",
   },

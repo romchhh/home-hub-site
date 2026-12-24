@@ -231,6 +231,14 @@ function migrateMadeToOrder(database: SqliteDb) {
     database
       .prepare("UPDATE products SET availability = 'backorder' WHERE availability = 'in_stock'")
       .run();
+    // One product carried its own, shorter lead time that contradicts the 6–10 weeks.
+    database
+      .prepare(
+        `UPDATE products SET
+           detail_intro_sv = replace(detail_intro_sv, 'Leveranstid karm ca 14 dagar, blad ca 30 dagar. ', ''),
+           detail_intro_en = replace(detail_intro_en, 'Lead time frame ~14 days, leaf ~30 days. ', '')`,
+      )
+      .run();
     database.prepare("INSERT INTO site_settings (key, value) VALUES (?, 'done')").run(key);
   })();
 }
