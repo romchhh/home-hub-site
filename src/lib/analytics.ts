@@ -90,9 +90,9 @@ export function trackLeadFormSubmit(details?: {
     currency: "SEK",
   });
 
-  // Also expose a dataLayer event for GTM triggers if needed.
-  pushDataLayer({
-    event: "generate_lead",
+  // GA4 lead event — send only to our GA4 stream so Google Ads conversion is not duplicated.
+  gtag("event", "generate_lead", {
+    send_to: "G-XP1QS4TGBR",
     form_name: "contact_request",
     ...(details?.model ? { model: details.model } : {}),
     ...(details?.source ? { form_source: details.source } : {}),
