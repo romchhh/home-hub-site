@@ -5,6 +5,12 @@ import { getStaticCatalogSeed } from "@/data/models";
 import { isAdminDbEnabled } from "@/lib/adminDbEnabled";
 import { categoryContentDefaults } from "@/lib/categoryDefaults";
 import { sanitizePublicCopy } from "@/lib/publicCopy";
+import {
+  contains42dBClaim,
+  strip42dBFromJson,
+  strip42dBFromSpecsJson,
+  strip42dBSoundClaim,
+} from "@/lib/soundClaim";
 
 type SqliteDb = BetterSqlite3.Database;
 
@@ -218,6 +224,7 @@ function migrate(database: SqliteDb) {
   sanitizeStoredPublicCopy(database);
   migrateLegacyOpeningHours(database);
   migrateMadeToOrder(database);
+  migrateRemove42dBSoundClaim(database);
 }
 
 /**
@@ -239,6 +246,205 @@ function migrateMadeToOrder(database: SqliteDb) {
            detail_intro_en = replace(detail_intro_en, 'Lead time frame ~14 days, leaf ~30 days. ', '')`,
       )
       .run();
+    database.prepare("INSERT INTO site_settings (key, value) VALUES (?, 'done')").run(key);
+  })();
+}
+
+/**
+ * Hidden-door copy claimed 42 dB without a factory test protocol.
+ * Runs once so later admin edits are left alone after the claim is gone.
+ */
+function migrateRemove42dBSoundClaim(database: SqliteDb) {
+  const key = "migration_remove_42db_sound_claim";
+  database.transaction(() => {
+    if (database.prepare("SELECT 1 FROM site_settings WHERE key = ?").get(key)) return;
+
+    const products = database
+      .prepare(
+        `SELECT id, name, label_sv, label_en, material_sv, material_en,
+                finish_sv, finish_en, hardware_sv, hardware_en, colors_json,
+                description_sv, description_en, detail_intro_sv, detail_intro_en,
+                detail_bullets_json, specs_json, meta_title_sv, meta_title_en,
+                meta_description_sv, meta_description_en, meta_keywords_sv,
+                meta_keywords_en, h1_sv, h1_en
+         FROM products`,
+      )
+      .all() as Record<string, string | number>[];
+
+    const updateProduct = database.prepare(`
+      UPDATE products SET
+        name = ?, label_sv = ?, label_en = ?, material_sv = ?, material_en = ?,
+        finish_sv = ?, finish_en = ?, hardware_sv = ?, hardware_en = ?,
+        colors_json = ?, description_sv = ?, description_en = ?,
+        detail_intro_sv = ?, detail_intro_en = ?, detail_bullets_json = ?,
+        specs_json = ?, meta_title_sv = ?, meta_title_en = ?,
+        meta_description_sv = ?, meta_description_en = ?,
+        meta_keywords_sv = ?, meta_keywords_en = ?, h1_sv = ?, h1_en = ?,
+        updated_at = datetime('now')
+      WHERE id = ?
+    `);
+
+    for (const row of products) {
+      const next = {
+        name: strip42dBSoundClaim(String(row.name ?? "")),
+        label_sv: strip42dBSoundClaim(String(row.label_sv ?? "")),
+        label_en: strip42dBSoundClaim(String(row.label_en ?? "")),
+        material_sv: strip42dBSoundClaim(String(row.material_sv ?? "")),
+        material_en: strip42dBSoundClaim(String(row.material_en ?? "")),
+        finish_sv: strip42dBSoundClaim(String(row.finish_sv ?? "")),
+        finish_en: strip42dBSoundClaim(String(row.finish_en ?? "")),
+        hardware_sv: strip42dBSoundClaim(String(row.hardware_sv ?? "")),
+        hardware_en: strip42dBSoundClaim(String(row.hardware_en ?? "")),
+        colors_json: contains42dBClaim(String(row.colors_json ?? ""))
+          ? strip42dBFromJson(String(row.colors_json ?? "[]"))
+          : String(row.colors_json ?? "[]"),
+        description_sv: strip42dBSoundClaim(String(row.description_sv ?? "")),
+        description_en: strip42dBSoundClaim(String(row.description_en ?? "")),
+        detail_intro_sv: strip42dBSoundClaim(String(row.detail_intro_sv ?? "")),
+        detail_intro_en: strip42dBSoundClaim(String(row.detail_intro_en ?? "")),
+        detail_bullets_json: contains42dBClaim(String(row.detail_bullets_json ?? ""))
+          ? strip42dBFromJson(String(row.detail_bullets_json ?? "[]"))
+          : String(row.detail_bullets_json ?? "[]"),
+        specs_json: contains42dBClaim(String(row.specs_json ?? ""))
+          ? strip42dBFromSpecsJson(String(row.specs_json ?? "[]"))
+          : String(row.specs_json ?? "[]"),
+        meta_title_sv: strip42dBSoundClaim(String(row.meta_title_sv ?? "")),
+        meta_title_en: strip42dBSoundClaim(String(row.meta_title_en ?? "")),
+        meta_description_sv: strip42dBSoundClaim(String(row.meta_description_sv ?? "")),
+        meta_description_en: strip42dBSoundClaim(String(row.meta_description_en ?? "")),
+        meta_keywords_sv: strip42dBSoundClaim(String(row.meta_keywords_sv ?? "")),
+        meta_keywords_en: strip42dBSoundClaim(String(row.meta_keywords_en ?? "")),
+        h1_sv: strip42dBSoundClaim(String(row.h1_sv ?? "")),
+        h1_en: strip42dBSoundClaim(String(row.h1_en ?? "")),
+      };
+      const changed = (Object.keys(next) as (keyof typeof next)[]).some(
+        (field) => next[field] !== String(row[field] ?? ""),
+      );
+      if (!changed) continue;
+      updateProduct.run(
+        next.name,
+        next.label_sv,
+        next.label_en,
+        next.material_sv,
+        next.material_en,
+        next.finish_sv,
+        next.finish_en,
+        next.hardware_sv,
+        next.hardware_en,
+        next.colors_json,
+        next.description_sv,
+        next.description_en,
+        next.detail_intro_sv,
+        next.detail_intro_en,
+        next.detail_bullets_json,
+        next.specs_json,
+        next.meta_title_sv,
+        next.meta_title_en,
+        next.meta_description_sv,
+        next.meta_description_en,
+        next.meta_keywords_sv,
+        next.meta_keywords_en,
+        next.h1_sv,
+        next.h1_en,
+        row.id,
+      );
+    }
+
+    const categories = database
+      .prepare(
+        `SELECT id, name_sv, name_en, description_sv, description_en, extra_sv, extra_en,
+                h1_sv, h1_en, meta_title_sv, meta_title_en, meta_description_sv,
+                meta_description_en, meta_keywords_sv, meta_keywords_en
+         FROM categories`,
+      )
+      .all() as Record<string, string | number>[];
+    const updateCategory = database.prepare(`
+      UPDATE categories SET
+        name_sv = ?, name_en = ?, description_sv = ?, description_en = ?,
+        extra_sv = ?, extra_en = ?, h1_sv = ?, h1_en = ?,
+        meta_title_sv = ?, meta_title_en = ?,
+        meta_description_sv = ?, meta_description_en = ?,
+        meta_keywords_sv = ?, meta_keywords_en = ?
+      WHERE id = ?
+    `);
+    for (const row of categories) {
+      const next = {
+        name_sv: strip42dBSoundClaim(String(row.name_sv ?? "")),
+        name_en: strip42dBSoundClaim(String(row.name_en ?? "")),
+        description_sv: strip42dBSoundClaim(String(row.description_sv ?? "")),
+        description_en: strip42dBSoundClaim(String(row.description_en ?? "")),
+        extra_sv: strip42dBSoundClaim(String(row.extra_sv ?? "")),
+        extra_en: strip42dBSoundClaim(String(row.extra_en ?? "")),
+        h1_sv: strip42dBSoundClaim(String(row.h1_sv ?? "")),
+        h1_en: strip42dBSoundClaim(String(row.h1_en ?? "")),
+        meta_title_sv: strip42dBSoundClaim(String(row.meta_title_sv ?? "")),
+        meta_title_en: strip42dBSoundClaim(String(row.meta_title_en ?? "")),
+        meta_description_sv: strip42dBSoundClaim(String(row.meta_description_sv ?? "")),
+        meta_description_en: strip42dBSoundClaim(String(row.meta_description_en ?? "")),
+        meta_keywords_sv: strip42dBSoundClaim(String(row.meta_keywords_sv ?? "")),
+        meta_keywords_en: strip42dBSoundClaim(String(row.meta_keywords_en ?? "")),
+      };
+      const changed = (Object.keys(next) as (keyof typeof next)[]).some(
+        (field) => next[field] !== String(row[field] ?? ""),
+      );
+      if (!changed) continue;
+      updateCategory.run(
+        next.name_sv,
+        next.name_en,
+        next.description_sv,
+        next.description_en,
+        next.extra_sv,
+        next.extra_en,
+        next.h1_sv,
+        next.h1_en,
+        next.meta_title_sv,
+        next.meta_title_en,
+        next.meta_description_sv,
+        next.meta_description_en,
+        next.meta_keywords_sv,
+        next.meta_keywords_en,
+        row.id,
+      );
+    }
+
+    const reviews = database
+      .prepare(
+        `SELECT id, title_sv, title_en, body_sv, body_en FROM product_reviews`,
+      )
+      .all() as Record<string, string | number>[];
+    const updateReview = database.prepare(`
+      UPDATE product_reviews SET
+        title_sv = ?, title_en = ?, body_sv = ?, body_en = ?,
+        updated_at = datetime('now')
+      WHERE id = ?
+    `);
+    for (const row of reviews) {
+      const next = {
+        title_sv: strip42dBSoundClaim(String(row.title_sv ?? "")),
+        title_en: strip42dBSoundClaim(String(row.title_en ?? "")),
+        body_sv: strip42dBSoundClaim(String(row.body_sv ?? "")),
+        body_en: strip42dBSoundClaim(String(row.body_en ?? "")),
+      };
+      const changed = (Object.keys(next) as (keyof typeof next)[]).some(
+        (field) => next[field] !== String(row[field] ?? ""),
+      );
+      if (!changed) continue;
+      updateReview.run(next.title_sv, next.title_en, next.body_sv, next.body_en, row.id);
+    }
+
+    const settings = database
+      .prepare("SELECT key, value FROM site_settings")
+      .all() as { key: string; value: string }[];
+    const updateSetting = database.prepare(
+      `UPDATE site_settings SET value = ?, updated_at = datetime('now') WHERE key = ?`,
+    );
+    for (const row of settings) {
+      if (!contains42dBClaim(row.value)) continue;
+      const next = strip42dBFromJson(row.value);
+      if (next === row.value) continue;
+      updateSetting.run(next, row.key);
+    }
+
     database.prepare("INSERT INTO site_settings (key, value) VALUES (?, 'done')").run(key);
   })();
 }

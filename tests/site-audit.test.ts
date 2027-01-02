@@ -9,6 +9,11 @@ import { buildProductMetaDescription } from "../src/lib/productMeta";
 import { containsForbiddenPublicBrand, sanitizePublicCopy } from "../src/lib/publicCopy";
 import { defaultHomepageContentStored } from "../src/lib/siteContent";
 import { languageAlternates, schemaBrandName } from "../src/lib/site";
+import { getStaticCatalogSeed } from "../src/data/models";
+import {
+  strip42dBFromSpecsJson,
+  strip42dBSoundClaim,
+} from "../src/lib/soundClaim";
 
 describe("public brand hygiene", () => {
   it("strips Straj and Danapris from public copy", () => {
@@ -77,6 +82,37 @@ describe("opening hours and schema brand", () => {
     const languages = languageAlternates("/catalog");
     assert.ok(languages["en-GB"]);
     assert.ok(languages["sv-SE"]);
+  });
+});
+
+describe("undocumented 42 dB sound claims", () => {
+  it("keeps hidden-door catalogue copy free of 42 dB", () => {
+    const seed = JSON.stringify(getStaticCatalogSeed());
+    assert.equal(/\b42\s*dB\b/i.test(seed), false);
+  });
+
+  it("removes the claim and keeps the surrounding Swedish sentence", () => {
+    assert.equal(
+      strip42dBSoundClaim("Alum Wood, grundad med kantlist. Ljudisolering 42 dB."),
+      "Alum Wood, grundad med kantlist.",
+    );
+    assert.equal(
+      strip42dBSoundClaim(
+        "Vlasni Dveri (Own Doors), grundad med svart profil. Ljudisolering 42 dB. Svart Hafele-beslag som standard.",
+      ),
+      "Vlasni Dveri (Own Doors), grundad med svart profil. Svart Hafele-beslag som standard.",
+    );
+    assert.equal(
+      strip42dBFromSpecsJson(
+        JSON.stringify([
+          { label_sv: "Karm", label_en: "Frame", value_sv: "Aluminium", value_en: "Aluminium" },
+          { label_sv: "Ljudisolering", label_en: "Sound insulation", value_sv: "42 dB", value_en: "42 dB" },
+        ]),
+      ),
+      JSON.stringify([
+        { label_sv: "Karm", label_en: "Frame", value_sv: "Aluminium", value_en: "Aluminium" },
+      ]),
+    );
   });
 });
 
