@@ -791,7 +791,7 @@ const raw: {
       { hex: "#1a1a1a", name: ["Svart RAL 9005", "Black RAL 9005"] }
     ],
     description: ["Dörr med dold montering — grundad MDF med svart aluminiumkantlist och karm.", "Concealed-installation door — primed MDF with black aluminium edge trim and frame."],
-    detailIntro: ["Vlasni Dveri (Own Doors), grundad med svart profil. Ljudisolering 42 dB. Svart Hafele-beslag som standard.", "Vlasni Dveri (Own Doors), primed with a black profile. Sound insulation 42 dB. Black Hafele hardware as standard."],
+    detailIntro: ["Vlasni Dveri (Own Doors), grundad med svart profil. Svart Hafele-beslag som standard.", "Vlasni Dveri (Own Doors), primed with a black profile. Black Hafele hardware as standard."],
     detailBullets: [
       {
         title: ["Dold montering", "Concealed installation"],
@@ -817,7 +817,6 @@ const raw: {
       { label: ["Dörrbladets ytfinish", "Leaf finish"], value: ["grundfärg, klar för slutbehandling", "primer, ready for finishing"] },
       { label: ["Kantlist", "Edge trim"], value: ["Svart", "Black"] },
       { label: ["Karm", "Frame"], value: ["Universal 45 · aluminium · svart", "Universal 45 · aluminium · black"] },
-      { label: ["Ljudisolering", "Sound insulation"], value: ["42 dB", "42 dB"] },
       { label: ["Garanti", "Warranty"], value: ["12 månader", "12 months"] }
     ],
   },
@@ -887,7 +886,7 @@ const raw: {
       { hex: "#c8c8c8", name: ["Matt krom", "Matt chrome"] }
     ],
     description: ["Alum Wood med dold montering — grundad yta, klar för målning på plats eller i fabrik.", "Alum Wood concealed door — primed surface, ready for painting on site or at the factory."],
-    detailIntro: ["Alum Wood, grundad med kantlist. Ljudisolering 42 dB.", "Alum Wood, primed with edge trim. Sound insulation 42 dB."],
+    detailIntro: ["Alum Wood, grundad med kantlist.", "Alum Wood, primed with edge trim."],
     detailBullets: [
       {
         title: ["Dold montering", "Concealed installation"],
@@ -913,7 +912,6 @@ const raw: {
       { label: ["Dörrbladets ytfinish", "Leaf finish"], value: ["grundfärg, klar för slutbehandling", "primer, ready for finishing"] },
       { label: ["Kantlist", "Edge trim"], value: ["Matt krom / RAL", "Matt chrome / RAL"] },
       { label: ["Karm", "Frame"], value: ["Alum Wood 40 / Universal 45 · aluminium", "Alum Wood 40 / Universal 45 · aluminium"] },
-      { label: ["Ljudisolering", "Sound insulation"], value: ["42 dB", "42 dB"] },
       { label: ["Garanti", "Warranty"], value: ["12 månader", "12 months"] }
     ],
   },
@@ -1123,7 +1121,7 @@ const raw: {
       { hex: "#c8c8c8", name: ["Matt krom", "Matt chrome"] }
     ],
     description: ["Alum Premium med dold montering — lackerat glas, stora format och 15 års garanti.", "Alum Premium concealed door — painted glass, large formats and a 15-year warranty."],
-    detailIntro: ["Alum Premium, lackerat glas. Upp till 3150×900×55 eller 2800×1100×55 mm. Ljudisolering 42 dB.", "Alum Premium, painted glass. Up to 3150×900×55 or 2800×1100×55 mm. Sound insulation 42 dB."],
+    detailIntro: ["Alum Premium, lackerat glas. Upp till 3150×900×55 eller 2800×1100×55 mm.", "Alum Premium, painted glass. Up to 3150×900×55 or 2800×1100×55 mm."],
     detailBullets: [
       {
         title: ["Dold montering", "Concealed installation"],
@@ -1149,7 +1147,6 @@ const raw: {
       { label: ["Dörrbladets ytfinish", "Leaf finish"], value: ["lackerat glas", "painted glass"] },
       { label: ["Kantlist", "Edge trim"], value: ["Matt krom", "Matt chrome"] },
       { label: ["Karm", "Frame"], value: ["Alum Premium 55 · aluminium · matt krom", "Alum Premium 55 · aluminium · matt chrome"] },
-      { label: ["Ljudisolering", "Sound insulation"], value: ["42 dB", "42 dB"] },
       { label: ["Garanti", "Warranty"], value: ["15 år", "15 years"] }
     ],
   },

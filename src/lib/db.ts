@@ -4,7 +4,13 @@ import path from "path";
 import { getStaticCatalogSeed } from "@/data/models";
 import { isAdminDbEnabled } from "@/lib/adminDbEnabled";
 import { categoryContentDefaults } from "@/lib/categoryDefaults";
-import { sanitizePublicCopy } from "@/lib/publicCopy";
+import {
+  containsUndocumented42dBClaim,
+  sanitizePublicCopy,
+  sanitizePublicCopyDeep,
+  sanitizePublicSpecsJson,
+  stripUndocumented42dBClaim,
+} from "@/lib/publicCopy";
 
 type SqliteDb = BetterSqlite3.Database;
 
@@ -330,11 +336,44 @@ function backfillCategoryContent(database: SqliteDb) {
   }
 }
 
+function sanitizeStoredJsonCopy(raw: string): string {
+  try {
+    return JSON.stringify(sanitizePublicCopyDeep(JSON.parse(raw || "[]")));
+  } catch {
+    return sanitizePublicCopy(raw);
+  }
+}
+
+function stripStored42dBJson(raw: string): string {
+  if (!containsUndocumented42dBClaim(raw)) return raw;
+  try {
+    return JSON.stringify(strip42dBDeep(JSON.parse(raw || "[]")));
+  } catch {
+    return stripUndocumented42dBClaim(raw);
+  }
+}
+
+function strip42dBDeep(value: unknown): unknown {
+  if (typeof value === "string") return stripUndocumented42dBClaim(value);
+  if (Array.isArray(value)) return value.map(strip42dBDeep);
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+      out[key] = strip42dBDeep(nested);
+    }
+    return out;
+  }
+  return value;
+}
+
 function sanitizeStoredPublicCopy(database: SqliteDb) {
   const products = database
     .prepare(
       `SELECT id, description_sv, description_en, detail_intro_sv, detail_intro_en,
-              detail_bullets_json, specs_json, label_sv, label_en
+              detail_bullets_json, specs_json, label_sv, label_en,
+              hardware_sv, hardware_en, material_sv, material_en, finish_sv, finish_en,
+              meta_title_sv, meta_title_en, meta_description_sv, meta_description_en,
+              h1_sv, h1_en
        FROM products`,
     )
     .all() as {
@@ -347,6 +386,18 @@ function sanitizeStoredPublicCopy(database: SqliteDb) {
     specs_json: string;
     label_sv: string;
     label_en: string;
+    hardware_sv: string;
+    hardware_en: string;
+    material_sv: string;
+    material_en: string;
+    finish_sv: string;
+    finish_en: string;
+    meta_title_sv: string;
+    meta_title_en: string;
+    meta_description_sv: string;
+    meta_description_en: string;
+    h1_sv: string;
+    h1_en: string;
   }[];
 
   const update = database.prepare(`
@@ -354,7 +405,13 @@ function sanitizeStoredPublicCopy(database: SqliteDb) {
       description_sv = ?, description_en = ?,
       detail_intro_sv = ?, detail_intro_en = ?,
       detail_bullets_json = ?, specs_json = ?,
-      label_sv = ?, label_en = ?
+      label_sv = ?, label_en = ?,
+      hardware_sv = ?, hardware_en = ?,
+      material_sv = ?, material_en = ?,
+      finish_sv = ?, finish_en = ?,
+      meta_title_sv = ?, meta_title_en = ?,
+      meta_description_sv = ?, meta_description_en = ?,
+      h1_sv = ?, h1_en = ?
     WHERE id = ?
   `);
 
@@ -364,10 +421,26 @@ function sanitizeStoredPublicCopy(database: SqliteDb) {
       description_en: sanitizePublicCopy(row.description_en),
       detail_intro_sv: sanitizePublicCopy(row.detail_intro_sv),
       detail_intro_en: sanitizePublicCopy(row.detail_intro_en),
-      detail_bullets_json: sanitizePublicCopy(row.detail_bullets_json),
-      specs_json: sanitizePublicCopy(row.specs_json),
+      detail_bullets_json: containsUndocumented42dBClaim(row.detail_bullets_json)
+        ? sanitizeStoredJsonCopy(row.detail_bullets_json)
+        : sanitizePublicCopy(row.detail_bullets_json),
+      specs_json: containsUndocumented42dBClaim(row.specs_json)
+        ? sanitizePublicSpecsJson(row.specs_json)
+        : sanitizePublicCopy(row.specs_json),
       label_sv: sanitizePublicCopy(row.label_sv),
       label_en: sanitizePublicCopy(row.label_en),
+      hardware_sv: stripUndocumented42dBClaim(row.hardware_sv),
+      hardware_en: stripUndocumented42dBClaim(row.hardware_en),
+      material_sv: stripUndocumented42dBClaim(row.material_sv),
+      material_en: stripUndocumented42dBClaim(row.material_en),
+      finish_sv: stripUndocumented42dBClaim(row.finish_sv),
+      finish_en: stripUndocumented42dBClaim(row.finish_en),
+      meta_title_sv: stripUndocumented42dBClaim(row.meta_title_sv),
+      meta_title_en: stripUndocumented42dBClaim(row.meta_title_en),
+      meta_description_sv: stripUndocumented42dBClaim(row.meta_description_sv),
+      meta_description_en: stripUndocumented42dBClaim(row.meta_description_en),
+      h1_sv: stripUndocumented42dBClaim(row.h1_sv),
+      h1_en: stripUndocumented42dBClaim(row.h1_en),
     };
     if (
       next.description_sv === row.description_sv &&
@@ -377,7 +450,19 @@ function sanitizeStoredPublicCopy(database: SqliteDb) {
       next.detail_bullets_json === row.detail_bullets_json &&
       next.specs_json === row.specs_json &&
       next.label_sv === row.label_sv &&
-      next.label_en === row.label_en
+      next.label_en === row.label_en &&
+      next.hardware_sv === row.hardware_sv &&
+      next.hardware_en === row.hardware_en &&
+      next.material_sv === row.material_sv &&
+      next.material_en === row.material_en &&
+      next.finish_sv === row.finish_sv &&
+      next.finish_en === row.finish_en &&
+      next.meta_title_sv === row.meta_title_sv &&
+      next.meta_title_en === row.meta_title_en &&
+      next.meta_description_sv === row.meta_description_sv &&
+      next.meta_description_en === row.meta_description_en &&
+      next.h1_sv === row.h1_sv &&
+      next.h1_en === row.h1_en
     ) {
       continue;
     }
@@ -390,8 +475,103 @@ function sanitizeStoredPublicCopy(database: SqliteDb) {
       next.specs_json,
       next.label_sv,
       next.label_en,
+      next.hardware_sv,
+      next.hardware_en,
+      next.material_sv,
+      next.material_en,
+      next.finish_sv,
+      next.finish_en,
+      next.meta_title_sv,
+      next.meta_title_en,
+      next.meta_description_sv,
+      next.meta_description_en,
+      next.h1_sv,
+      next.h1_en,
       row.id,
     );
+  }
+
+  const categories = database
+    .prepare(
+      `SELECT id, description_sv, description_en, extra_sv, extra_en,
+              h1_sv, h1_en, meta_title_sv, meta_title_en,
+              meta_description_sv, meta_description_en
+       FROM categories`,
+    )
+    .all() as {
+    id: number;
+    description_sv: string;
+    description_en: string;
+    extra_sv: string;
+    extra_en: string;
+    h1_sv: string;
+    h1_en: string;
+    meta_title_sv: string;
+    meta_title_en: string;
+    meta_description_sv: string;
+    meta_description_en: string;
+  }[];
+
+  const updateCategory = database.prepare(`
+    UPDATE categories SET
+      description_sv = ?, description_en = ?, extra_sv = ?, extra_en = ?,
+      h1_sv = ?, h1_en = ?, meta_title_sv = ?, meta_title_en = ?,
+      meta_description_sv = ?, meta_description_en = ?
+    WHERE id = ?
+  `);
+
+  for (const row of categories) {
+    const next = {
+      description_sv: stripUndocumented42dBClaim(row.description_sv),
+      description_en: stripUndocumented42dBClaim(row.description_en),
+      extra_sv: stripUndocumented42dBClaim(row.extra_sv),
+      extra_en: stripUndocumented42dBClaim(row.extra_en),
+      h1_sv: stripUndocumented42dBClaim(row.h1_sv),
+      h1_en: stripUndocumented42dBClaim(row.h1_en),
+      meta_title_sv: stripUndocumented42dBClaim(row.meta_title_sv),
+      meta_title_en: stripUndocumented42dBClaim(row.meta_title_en),
+      meta_description_sv: stripUndocumented42dBClaim(row.meta_description_sv),
+      meta_description_en: stripUndocumented42dBClaim(row.meta_description_en),
+    };
+    if (
+      next.description_sv === row.description_sv &&
+      next.description_en === row.description_en &&
+      next.extra_sv === row.extra_sv &&
+      next.extra_en === row.extra_en &&
+      next.h1_sv === row.h1_sv &&
+      next.h1_en === row.h1_en &&
+      next.meta_title_sv === row.meta_title_sv &&
+      next.meta_title_en === row.meta_title_en &&
+      next.meta_description_sv === row.meta_description_sv &&
+      next.meta_description_en === row.meta_description_en
+    ) {
+      continue;
+    }
+    updateCategory.run(
+      next.description_sv,
+      next.description_en,
+      next.extra_sv,
+      next.extra_en,
+      next.h1_sv,
+      next.h1_en,
+      next.meta_title_sv,
+      next.meta_title_en,
+      next.meta_description_sv,
+      next.meta_description_en,
+      row.id,
+    );
+  }
+
+  const settings = database
+    .prepare("SELECT key, value FROM site_settings")
+    .all() as { key: string; value: string }[];
+  const updateSetting = database.prepare(
+    "UPDATE site_settings SET value = ?, updated_at = datetime('now') WHERE key = ?",
+  );
+  for (const row of settings) {
+    if (!containsUndocumented42dBClaim(row.value)) continue;
+    const next = stripStored42dBJson(row.value);
+    if (next !== row.value) updateSetting.run(next, row.key);
   }
 }
 

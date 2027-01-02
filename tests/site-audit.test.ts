@@ -6,7 +6,13 @@ import { parseCatalogQuery, catalogQueryToSearchParams } from "../src/lib/catalo
 import { createDefaultCatalogFilters } from "../src/lib/catalogFilter";
 import { parseOpeningHoursLines } from "../src/lib/openingHours";
 import { buildProductMetaDescription } from "../src/lib/productMeta";
-import { containsForbiddenPublicBrand, sanitizePublicCopy } from "../src/lib/publicCopy";
+import { getStaticCatalogSeed } from "../src/data/models";
+import {
+  containsForbiddenPublicBrand,
+  sanitizePublicCopy,
+  sanitizePublicSpecsJson,
+  stripUndocumented42dBClaim,
+} from "../src/lib/publicCopy";
 import { defaultHomepageContentStored } from "../src/lib/siteContent";
 import { languageAlternates, schemaBrandName } from "../src/lib/site";
 
@@ -28,6 +34,48 @@ describe("public brand hygiene", () => {
     const plain = "Hardy Proof Alba.\n\nAndra stycket  här.";
     assert.equal(sanitizePublicCopy(plain), plain);
     assert.equal(sanitizePublicCopy("Straj Hardy Alba.\n\nAndra stycket."), "Hardy Alba.\n\nAndra stycket.");
+  });
+});
+
+describe("undocumented 42 dB claims", () => {
+  it("removes the claim and keeps the surrounding sentences", () => {
+    assert.equal(
+      stripUndocumented42dBClaim("Alum Wood, grundad med kantlist. Ljudisolering 42 dB."),
+      "Alum Wood, grundad med kantlist.",
+    );
+    assert.equal(
+      stripUndocumented42dBClaim(
+        "Vlasni Dveri (Own Doors), grundad med svart profil. Ljudisolering 42 dB. Svart Hafele-beslag som standard.",
+      ),
+      "Vlasni Dveri (Own Doors), grundad med svart profil. Svart Hafele-beslag som standard.",
+    );
+    assert.equal(
+      sanitizePublicCopy("Alum Wood, primed with edge trim. Sound insulation 42 dB."),
+      "Alum Wood, primed with edge trim.",
+    );
+    assert.equal(stripUndocumented42dBClaim("upp till 41 dB"), "upp till 41 dB");
+    assert.equal(stripUndocumented42dBClaim("Rw 43 dB"), "Rw 43 dB");
+  });
+
+  it("drops 42 dB spec rows and leaves other specs", () => {
+    const cleaned = JSON.parse(
+      sanitizePublicSpecsJson(
+        JSON.stringify([
+          { label_sv: "Karm", label_en: "Frame", value_sv: "Universal 45", value_en: "Universal 45" },
+          { label_sv: "Ljudisolering", label_en: "Sound insulation", value_sv: "42 dB", value_en: "42 dB" },
+          { label_sv: "Garanti", label_en: "Warranty", value_sv: "12 månader", value_en: "12 months" },
+        ]),
+      ),
+    ) as { label_sv: string }[];
+    assert.deepEqual(
+      cleaned.map((row) => row.label_sv),
+      ["Karm", "Garanti"],
+    );
+  });
+
+  it("keeps the static catalogue free of 42 dB", () => {
+    const seed = JSON.stringify(getStaticCatalogSeed());
+    assert.equal(/42\s*dB/i.test(seed), false);
   });
 });
 

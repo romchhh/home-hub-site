@@ -16,7 +16,11 @@ import {
 import type { Locale } from "@/lib/i18n";
 import { categoryContentDefaults } from "@/lib/categoryDefaults";
 import { localizedProductName } from "@/lib/productMeta";
-import { sanitizePublicCopy } from "@/lib/publicCopy";
+import {
+  containsUndocumented42dBClaim,
+  sanitizePublicCopy,
+  stripUndocumented42dBClaim,
+} from "@/lib/publicCopy";
 import { normalizeAvailability } from "@/lib/availability";
 
 export type { CatalogCategoryOption };
@@ -49,17 +53,27 @@ export function getCatalogCategories(locale: Locale): CatalogCategoryOption[] {
             slug: c.slug,
             name: en ? c.name_en : c.name_sv,
             priority: c.priority,
-            description: en
-              ? c.description_en || defaults.description_en
-              : c.description_sv || defaults.description_sv,
-            extra: en ? c.extra_en || defaults.extra_en : c.extra_sv || defaults.extra_sv,
-            h1: en ? c.h1_en || defaults.h1_en || c.name_en : c.h1_sv || defaults.h1_sv || c.name_sv,
-            metaTitle: en
-              ? c.meta_title_en || defaults.meta_title_en
-              : c.meta_title_sv || defaults.meta_title_sv,
-            metaDescription: en
-              ? c.meta_description_en || defaults.meta_description_en
-              : c.meta_description_sv || defaults.meta_description_sv,
+            description: stripUndocumented42dBClaim(
+              en
+                ? c.description_en || defaults.description_en
+                : c.description_sv || defaults.description_sv,
+            ),
+            extra: stripUndocumented42dBClaim(
+              en ? c.extra_en || defaults.extra_en : c.extra_sv || defaults.extra_sv,
+            ),
+            h1: stripUndocumented42dBClaim(
+              en ? c.h1_en || defaults.h1_en || c.name_en : c.h1_sv || defaults.h1_sv || c.name_sv,
+            ),
+            metaTitle: stripUndocumented42dBClaim(
+              en
+                ? c.meta_title_en || defaults.meta_title_en
+                : c.meta_title_sv || defaults.meta_title_sv,
+            ),
+            metaDescription: stripUndocumented42dBClaim(
+              en
+                ? c.meta_description_en || defaults.meta_description_en
+                : c.meta_description_sv || defaults.meta_description_sv,
+            ),
             metaKeywords: en
               ? c.meta_keywords_en || defaults.meta_keywords_en
               : c.meta_keywords_sv || defaults.meta_keywords_sv,
@@ -84,11 +98,13 @@ export function getCatalogCategories(locale: Locale): CatalogCategoryOption[] {
     const en = locale === "en";
     return {
       ...c,
-      description: en ? defaults.description_en : defaults.description_sv,
-      extra: en ? defaults.extra_en : defaults.extra_sv,
-      h1: en ? defaults.h1_en : defaults.h1_sv,
-      metaTitle: en ? defaults.meta_title_en : defaults.meta_title_sv,
-      metaDescription: en ? defaults.meta_description_en : defaults.meta_description_sv,
+      description: stripUndocumented42dBClaim(en ? defaults.description_en : defaults.description_sv),
+      extra: stripUndocumented42dBClaim(en ? defaults.extra_en : defaults.extra_sv),
+      h1: stripUndocumented42dBClaim(en ? defaults.h1_en : defaults.h1_sv),
+      metaTitle: stripUndocumented42dBClaim(en ? defaults.meta_title_en : defaults.meta_title_sv),
+      metaDescription: stripUndocumented42dBClaim(
+        en ? defaults.meta_description_en : defaults.meta_description_sv,
+      ),
       metaKeywords: en ? defaults.meta_keywords_en : defaults.meta_keywords_sv,
       ogImage: defaults.og_image,
     };
@@ -172,10 +188,10 @@ function mapDbProduct(
     subcategory,
     priceSek: p.price_sek,
     purchasable: p.purchasable !== 0,
-    label: en ? p.label_en : p.label_sv,
-    material: en ? p.material_en : p.material_sv,
-    finish: en ? p.finish_en : p.finish_sv,
-    hardware: en ? p.hardware_en : p.hardware_sv,
+    label: stripUndocumented42dBClaim(en ? p.label_en : p.label_sv),
+    material: stripUndocumented42dBClaim(en ? p.material_en : p.material_sv),
+    finish: stripUndocumented42dBClaim(en ? p.finish_en : p.finish_sv),
+    hardware: stripUndocumented42dBClaim(en ? p.hardware_en : p.hardware_sv),
     colors: colors.map((c) => ({
       hex: c.hex,
       name: en ? c.name_en || c.name || "" : c.name_sv || c.name || "",
@@ -186,16 +202,53 @@ function mapDbProduct(
       title: sanitizePublicCopy((en ? b.title_en : b.title_sv) || ""),
       text: sanitizePublicCopy((en ? b.text_en : b.text_sv) || ""),
     })),
-    specs: specs.map((s) => ({
-      label: sanitizePublicCopy((en ? s.label_en : s.label_sv) || ""),
-      value: sanitizePublicCopy((en ? s.value_en : s.value_sv) || ""),
-    })),
+    specs: specs
+      .filter((s) => {
+        const label = (en ? s.label_en : s.label_sv) || "";
+        const value = (en ? s.value_en : s.value_sv) || "";
+        return !containsUndocumented42dBClaim(label) && !containsUndocumented42dBClaim(value);
+      })
+      .map((s) => ({
+        label: sanitizePublicCopy((en ? s.label_en : s.label_sv) || ""),
+        value: sanitizePublicCopy((en ? s.value_en : s.value_sv) || ""),
+      })),
     availability: normalizeAvailability(p.availability),
-    metaTitle: (en ? p.meta_title_en : p.meta_title_sv) || "",
-    metaDescription: (en ? p.meta_description_en : p.meta_description_sv) || "",
+    metaTitle: stripUndocumented42dBClaim((en ? p.meta_title_en : p.meta_title_sv) || ""),
+    metaDescription: stripUndocumented42dBClaim((en ? p.meta_description_en : p.meta_description_sv) || ""),
     metaKeywords: (en ? p.meta_keywords_en : p.meta_keywords_sv) || "",
     ogImage: p.og_image || "",
-    h1: (en ? p.h1_en : p.h1_sv) || "",
+    h1: stripUndocumented42dBClaim((en ? p.h1_en : p.h1_sv) || ""),
+  };
+}
+
+function sanitizeDoorModel(model: DoorModel): DoorModel {
+  return {
+    ...model,
+    label: stripUndocumented42dBClaim(model.label),
+    material: stripUndocumented42dBClaim(model.material),
+    finish: stripUndocumented42dBClaim(model.finish),
+    hardware: stripUndocumented42dBClaim(model.hardware),
+    description: sanitizePublicCopy(model.description),
+    detailIntro: sanitizePublicCopy(model.detailIntro),
+    detailBullets: model.detailBullets.map((b) => ({
+      title: sanitizePublicCopy(b.title),
+      text: sanitizePublicCopy(b.text),
+    })),
+    specs: model.specs
+      .filter(
+        (s) =>
+          !containsUndocumented42dBClaim(s.label) &&
+          !containsUndocumented42dBClaim(s.value),
+      )
+      .map((s) => ({
+        label: sanitizePublicCopy(s.label),
+        value: sanitizePublicCopy(s.value),
+      })),
+    metaTitle: model.metaTitle ? stripUndocumented42dBClaim(model.metaTitle) : model.metaTitle,
+    metaDescription: model.metaDescription
+      ? stripUndocumented42dBClaim(model.metaDescription)
+      : model.metaDescription,
+    h1: model.h1 ? stripUndocumented42dBClaim(model.h1) : model.h1,
   };
 }
 
@@ -208,11 +261,7 @@ export function getModels(locale: Locale): DoorModel[] {
       // fall through to static catalogue
     }
   }
-  return getStaticModels(locale).map((model) => ({
-    ...model,
-    description: sanitizePublicCopy(model.description),
-    detailIntro: sanitizePublicCopy(model.detailIntro),
-  }));
+  return getStaticModels(locale).map(sanitizeDoorModel);
 }
 
 export function getModelBySlug(
@@ -230,11 +279,7 @@ export function getModelBySlug(
   }
   const fallback = getStaticModelBySlug(slug, locale);
   if (!fallback) return undefined;
-  return {
-    ...fallback,
-    description: sanitizePublicCopy(fallback.description),
-    detailIntro: sanitizePublicCopy(fallback.detailIntro),
-  };
+  return sanitizeDoorModel(fallback);
 }
 
 /** Prefer DB slugs when available (call at build / request — do not evaluate at module load). */

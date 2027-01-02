@@ -7,10 +7,32 @@ const BRAND_PATTERNS: { pattern: RegExp; replacement: string }[] = [
   { pattern: /\bShen\b/g, replacement: "" },
 ];
 
+/** Undocumented 42 dB sound-insulation claims must not appear in public copy. */
+const UNDOCUMENTED_42_DB = /42\s*dB/i;
+
+export function containsUndocumented42dBClaim(value: string): boolean {
+  return Boolean(value) && UNDOCUMENTED_42_DB.test(value);
+}
+
+export function stripUndocumented42dBClaim(value: string): string {
+  if (!containsUndocumented42dBClaim(value)) return value;
+  return value
+    .replace(/\s*(?:Ljudisolering|Sound insulation)\s*[:\-–]?\s*(?:Rw\s*)?42\s*dB\.?/gi, "")
+    .replace(/\s*Rw\s*42\s*dB\.?/gi, "")
+    .replace(/\s*42\s*dB\.?/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+([,.;:!?])/g, "$1")
+    .replace(/\.\s*\./g, ".")
+    .replace(/\s+\./g, ".")
+    .trim();
+}
+
 export function sanitizePublicCopy(value: string): string {
+  if (!value) return value;
+  const withoutSoundClaim = stripUndocumented42dBClaim(value);
   // Leave copy without brand names untouched, so stored paragraphs are never rewritten.
-  if (!value || !containsForbiddenPublicBrand(value)) return value;
-  let next = value;
+  if (!containsForbiddenPublicBrand(withoutSoundClaim)) return withoutSoundClaim;
+  let next = withoutSoundClaim;
   for (const { pattern, replacement } of BRAND_PATTERNS) {
     next = next.replace(pattern, replacement);
   }
@@ -43,4 +65,18 @@ export function sanitizePublicCopyDeep<T>(value: T): T {
     return out as T;
   }
   return value;
+}
+
+/** Drop spec rows whose stored value is the undocumented 42 dB claim. */
+export function sanitizePublicSpecsJson(raw: string): string {
+  try {
+    const parsed = JSON.parse(raw || "[]") as unknown;
+    if (!Array.isArray(parsed)) return sanitizePublicCopy(raw);
+    const next = parsed
+      .filter((row) => !containsUndocumented42dBClaim(JSON.stringify(row ?? "")))
+      .map((row) => sanitizePublicCopyDeep(row));
+    return JSON.stringify(next);
+  } catch {
+    return sanitizePublicCopy(raw);
+  }
 }
